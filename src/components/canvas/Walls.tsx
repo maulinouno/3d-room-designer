@@ -2,112 +2,143 @@ import { useRef, useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useStore } from '../../store/useStore';
+import { Geometry, Base, Subtraction } from '@react-three/csg';
+import config from '../../data/config.json';
 
-const WALL_HEIGHT = 3;
-const WALL_THICKNESS = 0.1;
+const { wallThickness, wallHeight } = config.dimensions;
 
-const Wall = ({ position, size, rotation, inwardNormal }: {
+const Wall = ({ id, position, size, rotation, normal }: {
+    id: string;
     position: [number, number, number];
     size: [number, number, number];
     rotation: [number, number, number];
-    inwardNormal: THREE.Vector3;
+    normal: [number, number, number];
 }) => {
     const meshRef = useRef<THREE.Mesh>(null);
+    const furniture = useStore(state => state.furniture);
 
-    const materials = useMemo(() => {
-        const lightMaterial = new THREE.MeshStandardMaterial({ color: "#eeeeee" });
-        return Array(6).fill(null).map(() => lightMaterial);
-    }, []);
+    const attachedItems = useMemo(() => {
+        return furniture.filter(item =>
+            item.attachedToWall === id &&
+            ['window', 'door'].some(t => item.name.toLowerCase().includes(t))
+        );
+    }, [furniture, id]);
 
     useFrame(({ camera }) => {
         if (!meshRef.current) return;
 
-        const cameraPos = camera.position.clone();
-        const wallPos = new THREE.Vector3(...position);
-        const toCamera = cameraPos.sub(wallPos).normalize();
+        const wallPos = new THREE.Vector3();
+        meshRef.current.getWorldPosition(wallPos);
 
-        const dot = toCamera.dot(inwardNormal);
+        const toCamera = new THREE.Vector3().subVectors(camera.position, wallPos);
+        const wallNormal = new THREE.Vector3(...normal);
 
-        if (meshRef.current.material instanceof Array) {
-            meshRef.current.material.forEach(mat => {
-                if (mat) {
-                    if (dot < -0.1) {
-                        mat.transparent = true;
-                        mat.opacity = 0.2;
-                        mat.visible = false;
-                    } else {
-                        mat.transparent = false;
-                        mat.opacity = 1;
-                        mat.visible = true;
-                    }
-                }
-            });
-        }
+        const shouldHide = toCamera.dot(wallNormal) < 0;
+
+        meshRef.current.visible = !shouldHide;
     });
 
+    const getLocalPos = (worldPos: [number, number, number]) => {
+        const wallQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(...rotation));
+        const wallP = new THREE.Vector3(...position);
+
+        const itemP = new THREE.Vector3(...worldPos);
+
+        itemP.sub(wallP);
+        itemP.applyQuaternion(wallQ.clone().invert());
+
+        return itemP;
+    };
+
     return (
-        <mesh
-            ref={meshRef}
-            position={position}
-            rotation={rotation}
-            receiveShadow
-            castShadow
-            material={materials}
-        >
-            <boxGeometry args={size} />
-        </mesh>
+        <group position={position} rotation={rotation}>
+            <mesh ref={meshRef} castShadow receiveShadow>
+                <Geometry useGroups>
+                    <Base>
+                        <boxGeometry args={size} />
+                        <meshStandardMaterial color="#eeeeee" />
+                    </Base>
+                    {attachedItems.map(item => {
+                        const localPos = getLocalPos(item.position);
+                        const width = item.size ? item.size[0] * 0.95 : 1;
+                        const height = item.size ? item.size[1] * 0.95 : 2;
+                        const depth = wallThickness * 2;
+
+                        return (
+                            <Subtraction key={item.id} position={[localPos.x, localPos.y, 0]}>
+                                <boxGeometry args={[width, height, depth]} />
+                            </Subtraction>
+                        );
+                    })}
+                </Geometry>
+            </mesh>
+        </group>
     );
 };
 
 export const Walls = () => {
-    const roomSize = useStore((state) => state.roomSize);
-    const roomPosition = useStore((state) => state.roomPosition);
+    const corners = useStore((state) => state.corners);
+
+    const { segments } = useMemo(() => {
+        if (corners.length < 3) return { segments: [] };
+
+        const sum = corners.reduce((acc: THREE.Vector3, c) => acc.add(new THREE.Vector3(c.x, 0, c.z)), new THREE.Vector3());
+        const center = sum.clone().divideScalar(corners.length);
+
+        const segs = corners.map((start, i) => {
+            const end = corners[(i + 1) % corners.length];
+
+            const dx = end.x - start.x;
+            const dz = end.z - start.z;
+            const length = Math.sqrt(dx * dx + dz * dz);
+
+            const midX = (start.x + end.x) / 2;
+            const midZ = (start.z + end.z) / 2;
+
+            const rotationY = -Math.atan2(dz, dx);
+
+
+            const nx = Math.sin(rotationY);
+            const nz = Math.cos(rotationY);
+
+            const dirToCenterX = center.x - midX;
+            const dirToCenterZ = center.z - midZ;
+
+            let finalNx = nx;
+            let finalNz = nz;
+
+            const dotToCenter = finalNx * dirToCenterX + finalNz * dirToCenterZ;
+
+            if (dotToCenter < 0) {
+                finalNx = -finalNx;
+                finalNz = -finalNz;
+            }
+
+            return {
+                id: `wall-${i}`,
+                position: [midX, wallHeight / 2, midZ] as [number, number, number],
+                size: [length + wallThickness, wallHeight, wallThickness] as [number, number, number],
+                rotation: [0, rotationY, 0] as [number, number, number],
+                normal: [finalNx, 0, finalNz] as [number, number, number], // Use enforced normal
+                key: `wall-${i}-csg`
+            };
+        });
+
+        return { segments: segs };
+    }, [corners]);
 
     return (
         <group>
-            <Wall
-                position={[
-                    roomPosition.x,
-                    WALL_HEIGHT / 2,
-                    roomPosition.z - roomSize.depth / 2 - WALL_THICKNESS / 2
-                ]}
-                size={[roomSize.width + WALL_THICKNESS * 2, WALL_HEIGHT, WALL_THICKNESS]}
-                rotation={[0, 0, 0]}
-                inwardNormal={new THREE.Vector3(0, 0, 1)}
-            />
-
-            <Wall
-                position={[
-                    roomPosition.x,
-                    WALL_HEIGHT / 2,
-                    roomPosition.z + roomSize.depth / 2 + WALL_THICKNESS / 2
-                ]}
-                size={[roomSize.width + WALL_THICKNESS * 2, WALL_HEIGHT, WALL_THICKNESS]}
-                rotation={[0, 0, 0]}
-                inwardNormal={new THREE.Vector3(0, 0, -1)}
-            />
-
-            <Wall
-                position={[
-                    roomPosition.x - roomSize.width / 2 - WALL_THICKNESS / 2,
-                    WALL_HEIGHT / 2,
-                    roomPosition.z
-                ]}
-                size={[WALL_THICKNESS, WALL_HEIGHT, roomSize.depth]}
-                rotation={[0, 0, 0]}
-                inwardNormal={new THREE.Vector3(1, 0, 0)}
-            />
-
-            <Wall
-                position={[
-                    roomPosition.x + roomSize.width / 2 + WALL_THICKNESS / 2,
-                    WALL_HEIGHT / 2,
-                    roomPosition.z
-                ]}
-                size={[WALL_THICKNESS, WALL_HEIGHT, roomSize.depth]}
-                rotation={[0, 0, 0]}
-                inwardNormal={new THREE.Vector3(-1, 0, 0)}
-            />
+            {segments.map((segment) => (
+                <Wall
+                    key={segment.key}
+                    id={segment.id}
+                    position={segment.position}
+                    size={segment.size}
+                    rotation={segment.rotation}
+                    normal={segment.normal}
+                />
+            ))}
         </group>
     );
 };

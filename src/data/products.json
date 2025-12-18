@@ -1,0 +1,56 @@
+[
+    {
+        "category": "Table",
+        "price": 1500000,
+        "description": "Meja minimalis yang kokoh dan elegan, cocok untuk ruang kerja atau ruang makan.",
+        "material": "Solid Wood (Jati)",
+        "dimensions": "120cm x 60cm x 75cm",
+        "image": "/product_images/table.avif",
+        "link": "https://www.renos.id/p/highpoint/highpoint-meja-kerja-meja-belajar-minimalis-unik-bremen-cokelat"
+    },
+    {
+        "category": "Table",
+        "price": 2500000,
+        "description": "Meja makan kaca modern.",
+        "material": "Glass & Steel",
+        "dimensions": "100cm x 100cm x 75cm",
+        "image": "/product_images/table.avif",
+        "link": "https://example.com/table-glass"
+    },
+    {
+        "category": "Bed",
+        "price": 3200000,
+        "description": "Tempat tidur nyaman dengan desain modern, menjamin tidur berkualitas.",
+        "material": "Plywood & Fabric",
+        "dimensions": "200cm x 160cm",
+        "image": "/product_images/bed.avif",
+        "link": "https://www.renos.id/p/belmont-mattress-official/belmont-mattress-kasur-type-infinity-satu-set-divan-sandaran"
+    },
+    {
+        "category": "Cabinet",
+        "price": 2100000,
+        "description": "Lemari penyimpanan serbaguna dengan banyak ruang.",
+        "material": "HDF High Gloss",
+        "dimensions": "80cm x 40cm x 180cm",
+        "image": "/product_images/cabinet.avif",
+        "link": "https://www.renos.id/p/melody-furniture/furniture-lemari-kabinet-pajang-wales-showcase"
+    },
+    {
+        "category": "Door",
+        "price": 850000,
+        "description": "Pintu kayu solid dengan finishing natural.",
+        "material": "Mahogany",
+        "dimensions": "80cm x 200cm",
+        "image": "/product_images/door.png",
+        "link": "https://www.renos.id/p/tennesy/tennesy-hiasan-dinding-gantung-doa-30x10cm-pajangan-pintu-hiasan-dinding-dekorasi-rumah"
+    },
+    {
+        "category": "Window",
+        "price": 1200000,
+        "description": "Jendela aluminium anti karat dengan kaca tempered.",
+        "material": "Aluminium & Glass",
+        "dimensions": "100cm x 120cm",
+        "image": "/product_images/window.png",
+        "link": "https://www.renos.id/p/emmehome/vitrase-gorden-jendela-putih-uk-100x200-putih-tipe-plisket"
+    }
+]

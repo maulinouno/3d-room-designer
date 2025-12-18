@@ -1,0 +1,84 @@
+{
+    "dimensions": {
+        "wallHeight": 3,
+        "wallThickness": 0.1,
+        "ceilingHeight": 3
+    },
+    "rotationControl": {
+        "ringThickness": 0.06,
+        "knobSize": 0.06
+    },
+    "initialState": {
+        "room": {
+            "initialCorners": [
+                {
+                    "x": -2.5,
+                    "z": -2
+                },
+                {
+                    "x": 2.5,
+                    "z": -2
+                },
+                {
+                    "x": 2.5,
+                    "z": 2
+                },
+                {
+                    "x": -2.5,
+                    "z": 2
+                }
+            ],
+            "defaultFloor": {
+                "type": "tile",
+                "modelUrl": "/models/tile_floor.glb",
+                "scale": 1
+            }
+        },
+        "furniture": [
+            {
+                "id": "door-1",
+                "path": "/models/door.glb",
+                "name": "Door",
+                "position": [
+                    0,
+                    1.1,
+                    2
+                ],
+                "rotation": [
+                    0,
+                    0,
+                    0
+                ],
+                "scale": [
+                    1,
+                    1,
+                    1
+                ],
+                "color": "#ffffff",
+                "attachedToWall": "wall-2"
+            },
+            {
+                "id": "window-1",
+                "path": "/models/window.glb",
+                "name": "Window",
+                "position": [
+                    0,
+                    1.5,
+                    -2
+                ],
+                "rotation": [
+                    0,
+                    0,
+                    0
+                ],
+                "scale": [
+                    1,
+                    1,
+                    1
+                ],
+                "color": "#ffffff",
+                "attachedToWall": "wall-0"
+            }
+        ]
+    }
+}

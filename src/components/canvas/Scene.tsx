@@ -1,14 +1,14 @@
 import { Canvas } from '@react-three/fiber';
 import * as THREE from 'three';
-import { Environment, OrbitControls, PerspectiveCamera, OrthographicCamera } from '@react-three/drei';
+import { OrbitControls, PerspectiveCamera, OrthographicCamera, Environment } from '@react-three/drei';
 import { Suspense } from 'react';
 import { Floor } from './Floor';
 import { Walls } from './Walls';
 import { Ceiling } from './Ceiling';
 import { Furniture } from './Furniture';
+import { RoomShapeControls } from './RoomShapeControls';
 import { useStore } from '../../store/useStore';
 import { CameraAdjuster } from './CameraAdjuster';
-import { Lighting } from './Lighting';
 
 export const Scene = () => {
     const furniture = useStore((state) => state.furniture);
@@ -18,12 +18,12 @@ export const Scene = () => {
 
     return (
         <Canvas
-            shadows
-            dpr={[1, 2]}
+            dpr={[1, 1.5]}
             onPointerMissed={() => selectFurniture(null)}
+            gl={{ antialias: true, preserveDrawingBuffer: true }}
         >
             {viewMode === '3D' ? (
-                <PerspectiveCamera position={[5, 5, 5]} fov={45} makeDefault />
+                <PerspectiveCamera position={[5, 8, 8]} fov={50} makeDefault />
             ) : (
                 <OrthographicCamera
                     position={[0, 10, 0]}
@@ -35,21 +35,30 @@ export const Scene = () => {
                 />
             )}
 
-            <color attach="background" args={['#bbbbbb']} />
+            <color attach="background" args={['#e5e5e5']} />
 
-            <Lighting />
+            <Environment preset="apartment" blur={0.8} />
 
-            <Suspense fallback={null}>
-                <Environment preset="apartment" />
-                <group>
+            <ambientLight intensity={0.7} />
+            <directionalLight
+                position={[5, 10, 5]}
+                intensity={1}
+            />
+
+            <group>
+                <Suspense fallback={null}>
                     <Floor />
                     <Walls />
                     {viewMode === '3D' && <Ceiling />}
-                    {furniture.map((item) => (
-                        <Furniture key={item.id} item={item} />
-                    ))}
-                </group>
-            </Suspense>
+                    <RoomShapeControls />
+                </Suspense>
+
+                {furniture.map((item) => (
+                    <Suspense key={item.id} fallback={null}>
+                        <Furniture item={item} />
+                    </Suspense>
+                ))}
+            </group>
 
             <CameraAdjuster />
 

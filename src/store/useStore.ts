@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { v4 as uuidv4 } from 'uuid';
+import config from '../data/config.json';
 
 export type FurnitureItem = {
     id: string;
@@ -7,7 +8,7 @@ export type FurnitureItem = {
     position: [number, number, number];
     rotation: [number, number, number];
     scale: [number, number, number];
-    attachedToWall: 'front' | 'back' | 'left' | 'right' | null;
+    attachedToWall: string | null;
     color?: string;
     name: string;
     size?: [number, number, number];
@@ -20,142 +21,173 @@ type StoreState = {
     selectedId: string | null;
     isDragging: boolean;
     viewMode: ViewMode;
+
+    corners: { x: number; z: number }[];
     roomSize: { width: number; depth: number };
     roomPosition: { x: number; z: number };
+    isRoomComplete: boolean;
+
+    floor: {
+        type: string;
+        textureUrl?: string;
+        modelUrl?: string;
+        scale: number;
+    };
+    updateFloor: (updates: Partial<StoreState['floor']>) => void;
 
     addFurniture: (item: Omit<FurnitureItem, 'id' | 'position' | 'rotation' | 'scale' | 'attachedToWall'> & Partial<Pick<FurnitureItem, 'position' | 'rotation' | 'scale' | 'attachedToWall'>>) => void;
     updateFurniture: (id: string, updates: Partial<FurnitureItem>) => void;
     removeFurniture: (id: string) => void;
     selectFurniture: (id: string | null) => void;
-    setRoomSize: (size: { width: number; depth: number }) => void;
-    setRoomPosition: (pos: { x: number; z: number }) => void;
-    updateRoomDimensions: (size: { width: number; depth: number }, pos: { x: number; z: number }) => void;
+
+    addCorner: (corner: { x: number; z: number }) => void;
+    moveCorner: (index: number, x: number, z: number) => void;
+    splitWall: (index: number) => void;
+    setRoomComplete: (isComplete: boolean) => void;
+    resetRoom: () => void;
+
     setIsDragging: (isDragging: boolean) => void;
     toggleViewMode: () => void;
 };
 
-const syncFurniture = (items: FurnitureItem[], size: { width: number; depth: number }, pos: { x: number; z: number }) => {
-    return items.map(item => {
-        let [x, y, z] = item.position;
-
-        const itemSize = item.size || [0, 0, 0];
-        const rotY = item.rotation[1];
-
-        const isRotated90 = Math.abs(Math.sin(rotY)) > 0.7;
-
-        const width = isRotated90 ? itemSize[2] : itemSize[0];
-        const depth = isRotated90 ? itemSize[0] : itemSize[2];
-
-        const halfW = size.width / 2;
-        const halfD = size.depth / 2;
-
-        const halfItemW = width / 2;
-        const halfItemD = depth / 2;
-
-        const minX = pos.x - halfW;
-        const maxX = pos.x + halfW;
-        const minZ = pos.z - halfD;
-        const maxZ = pos.z + halfD;
-
-        if (item.attachedToWall === 'back') {
-            z = minZ;
-            x = Math.max(minX + halfItemW, Math.min(maxX - halfItemW, x));
-        } else if (item.attachedToWall === 'front') {
-            z = maxZ;
-            x = Math.max(minX + halfItemW, Math.min(maxX - halfItemW, x));
-        } else if (item.attachedToWall === 'left') {
-            x = minX;
-            z = Math.max(minZ + halfItemD, Math.min(maxZ - halfItemD, z));
-        } else if (item.attachedToWall === 'right') {
-            x = maxX;
-            z = Math.max(minZ + halfItemD, Math.min(maxZ - halfItemD, z));
-        } else {
-            x = Math.max(minX + halfItemW, Math.min(maxX - halfItemW, x));
-            z = Math.max(minZ + halfItemD, Math.min(maxZ - halfItemD, z));
-        }
-
-        return { ...item, position: [x, y, z] } as FurnitureItem;
+const calculateBounds = (corners: { x: number, z: number }[]) => {
+    if (corners.length === 0) return { width: 5, depth: 4, x: 0, z: 0 };
+    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+    corners.forEach(c => {
+        if (c.x < minX) minX = c.x;
+        if (c.x > maxX) maxX = c.x;
+        if (c.z < minZ) minZ = c.z;
+        if (c.z > maxZ) maxZ = c.z;
     });
+    return {
+        width: maxX - minX,
+        depth: maxZ - minZ,
+        x: (minX + maxX) / 2,
+        z: (minZ + maxZ) / 2
+    };
 };
 
-export const useStore = create<StoreState>((set) => ({
-    furniture: [
-        {
-            id: 'door-1',
-            path: '/models/door.glb',
-            name: 'Door',
-            position: [0, 1.1, 2],
-            rotation: [0, 0, 0],
-            scale: [1, 1, 1],
-            attachedToWall: 'front'
-        },
-        {
-            id: 'window-1',
-            path: '/models/window.glb',
-            name: 'Window',
-            position: [0, 1.5, -2],
-            rotation: [0, Math.PI, 0],
-            scale: [1, 1, 1],
-            attachedToWall: 'back'
-        }
-    ],
-    selectedId: null,
-    isDragging: false,
-    viewMode: '3D',
-    roomSize: { width: 5, depth: 4 },
-    roomPosition: { x: 0, z: 0 },
+export const useStore = create<StoreState>((set) => {
+    const initialCorners = config.initialState.room.initialCorners;
 
-    addFurniture: (item) =>
-        set((state) => {
-            const newItem: FurnitureItem = {
-                id: uuidv4(),
-                position: [state.roomPosition.x, 0, state.roomPosition.z],
-                rotation: [0, 0, 0],
-                scale: [1, 1, 1],
-                attachedToWall: null,
-                ...item,
-            };
-            return { furniture: [...state.furniture, newItem], selectedId: newItem.id };
+    const initialBounds = calculateBounds(initialCorners);
+
+    const initialFurniture: FurnitureItem[] = config.initialState.furniture.map(item => ({
+        ...item,
+        position: item.position as [number, number, number],
+        rotation: item.rotation as [number, number, number],
+        scale: item.scale as [number, number, number],
+        attachedToWall: item.attachedToWall
+    }));
+
+    return {
+        furniture: initialFurniture,
+        selectedId: null,
+        isDragging: false,
+        viewMode: '3D',
+
+        corners: initialCorners,
+        roomSize: { width: initialBounds.width, depth: initialBounds.depth },
+        roomPosition: { x: initialBounds.x, z: initialBounds.z },
+        isRoomComplete: true,
+
+        floor: config.initialState.room.defaultFloor,
+        updateFloor: (updates) =>
+            set((state) => ({ floor: { ...state.floor, ...updates } })),
+
+        addFurniture: (item) =>
+            set((state) => {
+                const newItem: FurnitureItem = {
+                    id: uuidv4(),
+                    position: [0, 0, 0],
+                    rotation: [0, 0, 0],
+                    scale: [1, 1, 1],
+                    attachedToWall: null,
+                    ...item,
+                };
+                return { furniture: [...state.furniture, newItem], selectedId: newItem.id };
+            }),
+
+        updateFurniture: (id, updates) =>
+            set((state) => ({
+                furniture: state.furniture.map((item) =>
+                    item.id === id ? { ...item, ...updates } : item
+                ),
+            })),
+
+        removeFurniture: (id) =>
+            set((state) => ({
+                furniture: state.furniture.filter((item) => item.id !== id),
+                selectedId: state.selectedId === id ? null : state.selectedId,
+            })),
+
+        selectFurniture: (id) => set({ selectedId: id }),
+
+        addCorner: (corner) =>
+            set((state) => {
+                const newCorners = [...state.corners, corner];
+                const bounds = calculateBounds(newCorners);
+                return {
+                    corners: newCorners,
+                    roomSize: { width: bounds.width, depth: bounds.depth },
+                    roomPosition: { x: bounds.x, z: bounds.z }
+                };
+            }),
+
+        moveCorner: (index, x, z) =>
+            set((state) => {
+                const newCorners = [...state.corners];
+                if (newCorners[index]) {
+                    newCorners[index] = { x, z };
+                }
+                const bounds = calculateBounds(newCorners);
+                return {
+                    corners: newCorners,
+                    roomSize: { width: bounds.width, depth: bounds.depth },
+                    roomPosition: { x: bounds.x, z: bounds.z }
+                };
+            }),
+
+        splitWall: (index) =>
+            set((state) => {
+                const corners = state.corners;
+                const p1 = corners[index];
+                const p2 = corners[(index + 1) % corners.length];
+
+                const midPoint = {
+                    x: (p1.x + p2.x) / 2,
+                    z: (p1.z + p2.z) / 2
+                };
+
+                const newCorners = [
+                    ...corners.slice(0, index + 1),
+                    midPoint,
+                    ...corners.slice(index + 1)
+                ];
+
+                const bounds = calculateBounds(newCorners);
+
+                return {
+                    corners: newCorners,
+                    roomSize: { width: bounds.width, depth: bounds.depth },
+                    roomPosition: { x: bounds.x, z: bounds.z }
+                };
+            }),
+
+        setIsDragging: (isDragging) => set({ isDragging }),
+        setRoomComplete: (isRoomComplete) => set({ isRoomComplete }),
+        resetRoom: () => set({
+            corners: initialCorners,
+            roomSize: { width: initialBounds.width, depth: initialBounds.depth },
+            roomPosition: { x: initialBounds.x, z: initialBounds.z },
+            isRoomComplete: true,
+            furniture: initialFurniture,
+            selectedId: null
         }),
 
-    updateFurniture: (id, updates) =>
-        set((state) => ({
-            furniture: state.furniture.map((item) =>
-                item.id === id ? { ...item, ...updates } : item
-            ),
-        })),
-
-    removeFurniture: (id) =>
-        set((state) => ({
-            furniture: state.furniture.filter((item) => item.id !== id),
-            selectedId: state.selectedId === id ? null : state.selectedId,
-        })),
-
-    selectFurniture: (id) => set({ selectedId: id }),
-
-    setRoomSize: (size) =>
-        set((state) => ({
-            roomSize: size,
-            furniture: syncFurniture(state.furniture, size, state.roomPosition)
-        })),
-
-    setRoomPosition: (pos) =>
-        set((state) => ({
-            roomPosition: pos,
-            furniture: syncFurniture(state.furniture, state.roomSize, pos)
-        })),
-
-    updateRoomDimensions: (size, pos) =>
-        set((state) => ({
-            roomSize: size,
-            roomPosition: pos,
-            furniture: syncFurniture(state.furniture, size, pos)
-        })),
-
-    setIsDragging: (isDragging) => set({ isDragging }),
-
-    toggleViewMode: () =>
-        set((state) => ({
-            viewMode: state.viewMode === '2D' ? '3D' : '2D',
-        })),
-}));
+        toggleViewMode: () =>
+            set((state) => ({
+                viewMode: state.viewMode === '2D' ? '3D' : '2D',
+            })),
+    };
+});

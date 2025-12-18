@@ -1,6 +1,7 @@
 import { useStore, type FurnitureItem } from '../../store/useStore';
 import { useMemo, useState, useRef, useEffect, useCallback } from 'react';
 import { RotationControl } from './RotationControl';
+import { FurnitureControls } from './FurnitureControls';
 import * as THREE from 'three';
 import { useFrame, type ThreeEvent, useThree } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
@@ -14,10 +15,10 @@ export const Furniture = ({ item }: FurnitureProps) => {
     const selectedId = useStore((state) => state.selectedId);
     const selectFurniture = useStore((state) => state.selectFurniture);
     const updateFurniture = useStore((state) => state.updateFurniture);
+    const removeFurniture = useStore((state) => state.removeFurniture);
     const setIsDragging = useStore((state) => state.setIsDragging);
 
-    const roomSize = useStore((state) => state.roomSize);
-    const roomPosition = useStore((state) => state.roomPosition);
+    const corners = useStore((state) => state.corners);
 
     const { camera, gl, raycaster } = useThree();
 
@@ -30,47 +31,97 @@ export const Furniture = ({ item }: FurnitureProps) => {
 
     const clone = useMemo(() => {
         const clonedScene = scene.clone();
+        const isWindowOrDoor = ['window', 'door'].some(type => item.name.toLowerCase().includes(type));
+
         clonedScene.traverse((child: THREE.Object3D) => {
             if ((child as THREE.Mesh).isMesh) {
                 const mesh = child as THREE.Mesh;
+                mesh.castShadow = !isWindowOrDoor;
+                mesh.receiveShadow = true;
+
                 mesh.material = (mesh.material as THREE.Material).clone();
             }
         });
         return clonedScene;
-    }, [scene]);
+    }, [scene, item.name]);
 
     const isSelected = selectedId === item.id;
     const isRotatable = !['window', 'door'].some(type => item.name.toLowerCase().includes(type));
 
-    const snapToWalls = (currentPos: THREE.Vector3, rotationY: number): { pos: THREE.Vector3, rot: number, wallId?: 'front' | 'back' | 'left' | 'right' } => {
-        if (!item.attachedToWall) return { pos: currentPos, rot: rotationY };
+    const getCentroid = useCallback(() => {
+        if (corners.length < 3) return new THREE.Vector3(0, 0, 0);
+        const sum = corners.reduce((acc: THREE.Vector3, c) => acc.add(new THREE.Vector3(c.x, 0, c.z)), new THREE.Vector3());
+        return sum.divideScalar(corners.length);
+    }, [corners]);
 
-        const x = currentPos.x;
-        const z = currentPos.z;
+    const snapToWalls = useCallback((currentPos: THREE.Vector3, currentRot: number): { pos: THREE.Vector3, rot: number, wallId?: string } => {
+        const shouldSnap = ['window', 'door'].some(type => item.name.toLowerCase().includes(type)) || item.attachedToWall;
+        const isWindowOrDoor = ['window', 'door'].some(type => item.name.toLowerCase().includes(type));
 
-        const walls = [
-            { id: 'back', dist: Math.abs(z - (roomPosition.z - roomSize.depth / 2)), targetVal: roomPosition.z - roomSize.depth / 2, axis: 'z', rot: Math.PI },
-            { id: 'front', dist: Math.abs(z - (roomPosition.z + roomSize.depth / 2)), targetVal: roomPosition.z + roomSize.depth / 2, axis: 'z', rot: 0 },
-            { id: 'left', dist: Math.abs(x - (roomPosition.x - roomSize.width / 2)), targetVal: roomPosition.x - roomSize.width / 2, axis: 'x', rot: Math.PI / 2 },
-            { id: 'right', dist: Math.abs(x - (roomPosition.x + roomSize.width / 2)), targetVal: roomPosition.x + roomSize.width / 2, axis: 'x', rot: -Math.PI / 2 },
-        ] as const;
+        if (!shouldSnap || corners.length < 2) return { pos: currentPos, rot: currentRot };
 
-        const closest = walls.reduce((prev, curr) => prev.dist < curr.dist ? prev : curr);
+        let minDist = Infinity;
+        let bestPos = currentPos.clone();
+        let bestRot = currentRot;
+        let bestWallId: string | undefined;
 
-        const newPos = currentPos.clone();
+        for (let i = 0; i < corners.length; i++) {
+            const start = corners[i];
+            const end = corners[(i + 1) % corners.length];
 
-        if (closest.axis === 'z') {
-            newPos.z = closest.targetVal;
-            const halfWidth = roomSize.width / 2;
-            newPos.x = Math.max(roomPosition.x - halfWidth, Math.min(roomPosition.x + halfWidth, newPos.x));
-        } else {
-            newPos.x = closest.targetVal;
-            const halfDepth = roomSize.depth / 2;
-            newPos.z = Math.max(roomPosition.z - halfDepth, Math.min(roomPosition.z + halfDepth, newPos.z));
+            const p1 = new THREE.Vector2(start.x, start.z);
+            const p2 = new THREE.Vector2(end.x, end.z);
+            const p = new THREE.Vector2(currentPos.x, currentPos.z);
+
+            const lineVec = p2.clone().sub(p1);
+            const lenSq = lineVec.lengthSq();
+            const proj = lenSq === 0 ? 0 : p.clone().sub(p1).dot(lineVec) / lenSq;
+
+            const t = Math.max(0, Math.min(1, proj));
+            const closest = p1.clone().add(lineVec.clone().multiplyScalar(t));
+
+            const dist = p.distanceTo(closest);
+
+            let effectiveDist = dist;
+            if (isWindowOrDoor && item.attachedToWall === `wall-${i}`) {
+                effectiveDist -= 0.5;
+            }
+
+            if (effectiveDist < minDist) {
+                minDist = effectiveDist;
+                bestPos = new THREE.Vector3(closest.x, currentPos.y, closest.y);
+
+                const dx = end.x - start.x;
+                const dz = end.z - start.z;
+
+                // Base angle from the wall tangent
+                let angle = -Math.atan2(dz, dx);
+
+                if (isWindowOrDoor) {
+                    const centroid = getCentroid();
+
+                    const normalX = Math.sin(angle);
+                    const normalZ = Math.cos(angle);
+
+                    const testPoint = closest.clone().add(new THREE.Vector3(normalX, 0, normalZ).multiplyScalar(0.1));
+                    const distToCenter = testPoint.distanceTo(centroid);
+
+                    const testPointFlipped = closest.clone().add(new THREE.Vector3(-normalX, 0, -normalZ).multiplyScalar(0.1));
+                    const distToCenterFlipped = testPointFlipped.distanceTo(centroid);
+
+                    if (distToCenterFlipped < distToCenter) {
+                        angle += Math.PI;
+                    }
+                }
+
+                bestRot = angle;
+                bestWallId = `wall-${i}`;
+            }
         }
 
-        return { pos: newPos, rot: closest.rot, wallId: closest.id };
-    };
+        return { pos: bestPos, rot: bestRot, wallId: bestWallId };
+
+    }, [corners, item.name, item.attachedToWall]);
 
     const handlePointerDown = (e: ThreeEvent<PointerEvent>) => {
         e.stopPropagation();
@@ -108,6 +159,26 @@ export const Furniture = ({ item }: FurnitureProps) => {
     }, [scene, item.id, item.size, updateFurniture]);
 
     useEffect(() => {
+        if (item.attachedToWall && corners.length > 0) {
+            const r = item.rotation[1];
+            const p = new THREE.Vector3(...item.position);
+            const snapped = snapToWalls(p, r);
+
+            const rotDiff = Math.abs(snapped.rot - r);
+            const posDiff = p.distanceTo(snapped.pos);
+
+            if (rotDiff > 0.01 || posDiff > 0.01 || snapped.wallId !== item.attachedToWall) {
+                updateFurniture(item.id, {
+                    position: [snapped.pos.x, snapped.pos.y, snapped.pos.z],
+                    rotation: [item.rotation[0], snapped.rot, item.rotation[2]],
+                    attachedToWall: snapped.wallId
+                });
+            }
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    useEffect(() => {
         if (!isLocalDragging) return;
 
         const handlePointerMove = (e: PointerEvent) => {
@@ -131,6 +202,9 @@ export const Furniture = ({ item }: FurnitureProps) => {
                 if (snapped.wallId) {
                     group.rotation.y = snapped.rot;
                     group.userData.attachedToWall = snapped.wallId;
+                } else {
+                    group.rotation.y = snapped.rot;
+                    group.userData.attachedToWall = null;
                 }
             }
         };
@@ -143,7 +217,7 @@ export const Furniture = ({ item }: FurnitureProps) => {
                 const updates: Partial<FurnitureItem> = {
                     position: [group.position.x, group.position.y, group.position.z],
                     rotation: [group.rotation.x, group.rotation.y, group.rotation.z],
-                    attachedToWall: newAttachedToWall || item.attachedToWall
+                    attachedToWall: group.userData.attachedToWall || item.attachedToWall
                 };
                 updateFurniture(item.id, updates);
             }
@@ -156,7 +230,7 @@ export const Furniture = ({ item }: FurnitureProps) => {
             window.removeEventListener('pointermove', handlePointerMove);
             window.removeEventListener('pointerup', handlePointerUp);
         };
-    }, [isLocalDragging, camera, gl, raycaster, group, item.id, item.attachedToWall, roomSize, roomPosition, setIsDragging, updateFurniture]);
+    }, [isLocalDragging, camera, gl, raycaster, group, item.id, item.attachedToWall, updateFurniture, snapToWalls, setIsDragging]);
 
 
     const handlePointerOver = (e: ThreeEvent<PointerEvent>) => {
@@ -171,50 +245,76 @@ export const Furniture = ({ item }: FurnitureProps) => {
         document.body.style.cursor = 'auto';
     };
 
+    const viewMode = useStore((state) => state.viewMode);
+
     useMemo(() => {
         clone.traverse((child: THREE.Object3D) => {
             if ((child as THREE.Mesh).isMesh) {
                 const mesh = child as THREE.Mesh;
                 const mat = mesh.material as THREE.MeshStandardMaterial;
 
-                if (item.color) {
+                if (!mesh.userData.originalEmissive) {
+                    mesh.userData.originalEmissive = mat.emissive ? mat.emissive.clone() : new THREE.Color(0, 0, 0);
+                    mesh.userData.originalEmissiveIntensity = mat.emissiveIntensity || 1;
+                }
+
+                const isWindowOrDoor = ['window', 'door'].some(t => item.name.toLowerCase().includes(t));
+
+                if (viewMode === '2D' && isWindowOrDoor) {
+                    mat.color.set('#333333');
+                }
+                else if (item.color) {
                     mat.color.set(item.color);
+                }
+
+                if (item.attachedToWall || isWindowOrDoor) {
+                    mat.polygonOffset = true;
+                    mat.polygonOffsetFactor = -4;
+                    mat.polygonOffsetUnits = -4;
+                    mat.side = THREE.DoubleSide;
                 }
 
                 if (hovered || isSelected || isLocalDragging) {
                     mat.emissive.setHex(0xaaaaaa);
                     mat.emissiveIntensity = 0.2;
                 } else {
-                    mat.emissive.setHex(0x000000);
-                    mat.emissiveIntensity = 0;
+                    if (mesh.userData.originalEmissive) {
+                        mat.emissive.copy(mesh.userData.originalEmissive);
+                        mat.emissiveIntensity = mesh.userData.originalEmissiveIntensity;
+                    } else {
+                        mat.emissive.setHex(0x000000);
+                        mat.emissiveIntensity = 0;
+                    }
                 }
             }
         });
-    }, [clone, item.color, hovered, isSelected, isLocalDragging]);
-
+    }, [clone, item.color, hovered, isSelected, isLocalDragging, item.attachedToWall, item.name, viewMode]);
 
 
     useFrame(({ camera }) => {
-        if (!item.attachedToWall || !group) return;
+        if (!item.attachedToWall || !group || typeof item.attachedToWall !== 'string' || !item.attachedToWall.startsWith('wall-')) return;
 
-        let inwardNormal = new THREE.Vector3();
-        switch (item.attachedToWall) {
-            case 'back': inwardNormal.set(0, 0, 1); break;
-            case 'front': inwardNormal.set(0, 0, -1); break;
-            case 'left': inwardNormal.set(1, 0, 0); break;
-            case 'right': inwardNormal.set(-1, 0, 0); break;
-        }
+        const wallIndex = parseInt(item.attachedToWall.split('-')[1], 10);
+        if (isNaN(wallIndex) || !corners[wallIndex]) return;
+
+        const start = corners[wallIndex];
+        const end = corners[(wallIndex + 1) % corners.length];
+
+        const dx = end.x - start.x;
+        const dz = end.z - start.z;
+        const inwardNormal = new THREE.Vector3(-dz, 0, dx).normalize();
 
         const worldPos = new THREE.Vector3();
         group.getWorldPosition(worldPos);
 
         const cameraToObj = new THREE.Vector3().subVectors(camera.position, worldPos).normalize();
+
         const dot = cameraToObj.dot(inwardNormal);
 
         const shouldHide = dot < -0.1;
-        const targetOpacity = shouldHide ? 0.1 : 1.0;
+
+        const targetOpacity = shouldHide ? 0.2 : 1.0;
         const targetTransparent = shouldHide;
-        const targetDepthWrite = !shouldHide;
 
         group.traverse((child) => {
             if ((child as THREE.Mesh).isMesh) {
@@ -223,7 +323,6 @@ export const Furniture = ({ item }: FurnitureProps) => {
                 if (mat.opacity !== targetOpacity) {
                     mat.opacity = targetOpacity;
                     mat.transparent = targetTransparent;
-                    mat.depthWrite = targetDepthWrite;
                     mat.needsUpdate = true;
                 }
             }
@@ -236,10 +335,11 @@ export const Furniture = ({ item }: FurnitureProps) => {
     useEffect(() => {
         setLocalRotation(item.rotation[1]);
         currentRotationRef.current = item.rotation[1];
-    }, [item.rotation[1]]);
+    }, [item.rotation]);
 
     const handleRotate = useCallback((angle: number) => {
         if (group) {
+            // eslint-disable-next-line react-hooks/immutability
             group.rotation.y = angle;
             setLocalRotation(angle);
             currentRotationRef.current = angle;
@@ -263,6 +363,11 @@ export const Furniture = ({ item }: FurnitureProps) => {
                         onRotate={handleRotate}
                         onRotateEnd={handleRotateEnd}
                     />
+                    <FurnitureControls
+                        item={item}
+                        updateFurniture={updateFurniture}
+                        removeFurniture={removeFurniture}
+                    />
                 </group>
             )}
             <group
@@ -274,7 +379,22 @@ export const Furniture = ({ item }: FurnitureProps) => {
                 onPointerOver={handlePointerOver}
                 onPointerOut={handlePointerOut}
             >
-                <primitive object={clone} />
+                {(item.attachedToWall || ['window', 'door'].some(t => item.name.toLowerCase().includes(t))) && (
+                    <mesh
+                        renderOrder={1}
+                        position={[0, 0, 0]}
+                    >
+                        <boxGeometry args={[item.size ? item.size[0] * 0.9 : 1, item.size ? item.size[1] * 0.9 : 1, item.size ? item.size[2] : 1]} />
+                        <meshBasicMaterial
+                            colorWrite={false}
+                            depthWrite={true}
+                        />
+                    </mesh>
+                )}
+
+                <group position={[0, (viewMode === '2D' && ['window', 'door'].some(t => item.name.toLowerCase().includes(t))) ? 3 - item.position[1] + 0.05 : 0, 0]}>
+                    <primitive object={clone} />
+                </group>
             </group>
         </>
     );

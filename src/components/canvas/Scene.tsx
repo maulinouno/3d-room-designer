@@ -74,8 +74,8 @@ export const Scene = () => {
                     RIGHT: viewMode === '2D' ? THREE.MOUSE.ROTATE : THREE.MOUSE.PAN
                 }}
             />
-            <axesHelper args={[5]} />
-            <gridHelper args={[20, 20]} />
+            {/* <axesHelper args={[5]} />
+            <gridHelper args={[20, 20]} /> */}
         </Canvas>
     );
 };

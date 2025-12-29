@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useStore } from '../../store/useStore';
@@ -7,20 +7,27 @@ import { Html } from '@react-three/drei';
 export const RoomShapeControls = () => {
     const viewMode = useStore((state) => state.viewMode);
     const corners = useStore((state) => state.corners);
+    const furniture = useStore((state) => state.furniture);
     const moveCorner = useStore((state) => state.moveCorner);
     const splitWall = useStore((state) => state.splitWall);
+    const dragWall = useStore((state) => state.dragWall);
     const setIsDragging = useStore((state) => state.setIsDragging);
 
     const [dragIndex, setDragIndex] = useState<number | null>(null);
-    const [activeWallIndex, setActiveWallIndex] = useState<number | null>(null);
     const [dragWallIndex, setDragWallIndex] = useState<number | null>(null);
     const [wallDragStart, setWallDragStart] = useState<{ x: number, z: number } | null>(null);
     const [initialCorners, setInitialCorners] = useState<{ x: number, z: number }[]>([]);
+    const [initialFurniture, setInitialFurniture] = useState<typeof furniture>([]);
 
     const { camera, raycaster, gl } = useThree();
     const dragPlane = useMemo(() => new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), []);
 
+    const frameRef = useRef<number | undefined>(undefined);
+
     useEffect(() => {
+        if (dragIndex !== null) {
+            if (frameRef.current) cancelAnimationFrame(frameRef.current);
+        }
         const handlePointerMove = (e: PointerEvent) => {
             if (dragIndex === null) return;
 
@@ -60,7 +67,9 @@ export const RoomShapeControls = () => {
     }, [dragIndex, camera, dragPlane, moveCorner, gl.domElement, setIsDragging, raycaster]);
 
     useEffect(() => {
-        if (dragWallIndex === null || !wallDragStart) return;
+        if (dragWallIndex === null || !wallDragStart) {
+            return;
+        }
 
         const handleWallPointerMove = (e: PointerEvent) => {
             const rect = gl.domElement.getBoundingClientRect();
@@ -81,32 +90,66 @@ export const RoomShapeControls = () => {
                 const c1 = initialCorners[c1Index];
                 const c2 = initialCorners[c2Index];
 
-                const snap = 0.01;
-                const newC1X = Math.round((c1.x + dx) / snap) * snap;
-                const newC1Z = Math.round((c1.z + dz) / snap) * snap;
-                const newC2X = Math.round((c2.x + dx) / snap) * snap;
-                const newC2Z = Math.round((c2.z + dz) / snap) * snap;
+                const wallDX = Math.abs(c2.x - c1.x);
+                const wallDZ = Math.abs(c2.z - c1.z);
 
-                moveCorner(c1Index, newC1X, newC1Z);
-                moveCorner(c2Index, newC2X, newC2Z);
+                let effectiveDX = dx;
+                let effectiveDZ = dz;
+
+                if (wallDX > wallDZ) {
+                    effectiveDX = 0;
+                } else {
+                    effectiveDZ = 0;
+                }
+
+                const snap = 0.01;
+                const newC1X = Math.round((c1.x + effectiveDX) / snap) * snap;
+                const newC1Z = Math.round((c1.z + effectiveDZ) / snap) * snap;
+                const newC2X = Math.round((c2.x + effectiveDX) / snap) * snap;
+                const newC2Z = Math.round((c2.z + effectiveDZ) / snap) * snap;
+
+                const attachedFurniture = initialFurniture.filter(item => item.attachedToWall === `wall-${dragWallIndex}`);
+                const furnitureUpdates = attachedFurniture.map(item => {
+                    const initialPos = item.position;
+                    const appliedDX = newC1X - c1.x;
+                    const appliedDZ = newC1Z - c1.z;
+
+                    return {
+                        id: item.id,
+                        position: [initialPos[0] + appliedDX, initialPos[1], initialPos[2] + appliedDZ] as [number, number, number]
+                    };
+                });
+
+                if (frameRef.current) return;
+
+                frameRef.current = requestAnimationFrame(() => {
+                    frameRef.current = undefined;
+                    dragWall(c1Index, { x: newC1X, z: newC1Z }, { x: newC2X, z: newC2Z }, furnitureUpdates);
+                });
             }
         };
 
-        const handleWallClick = () => {
+        const handleWallPointerUp = () => {
+            if (frameRef.current) {
+                cancelAnimationFrame(frameRef.current);
+                frameRef.current = undefined;
+            }
+
             setDragWallIndex(null);
             setWallDragStart(null);
             setIsDragging(false);
+
             document.body.style.cursor = 'auto';
         };
 
         window.addEventListener('pointermove', handleWallPointerMove);
-        window.addEventListener('pointerdown', handleWallClick);
+        window.addEventListener('pointerup', handleWallPointerUp);
 
         return () => {
             window.removeEventListener('pointermove', handleWallPointerMove);
-            window.removeEventListener('pointerdown', handleWallClick);
+            window.removeEventListener('pointerup', handleWallPointerUp);
         };
-    }, [dragWallIndex, wallDragStart, initialCorners, camera, dragPlane, moveCorner, gl.domElement, setIsDragging, raycaster]);
+    }, [dragWallIndex, wallDragStart, initialCorners, initialFurniture, camera, dragPlane, dragWall, gl.domElement, setIsDragging, raycaster]);
 
 
     const centroid = useMemo(() => {
@@ -165,25 +208,55 @@ export const RoomShapeControls = () => {
                 const labelX = midX + (nx / len) * offset;
                 const labelZ = midZ + (nz / len) * offset;
 
+                const wallLen = Math.hypot(dx, dz);
+                const angle = Math.atan2(dz, dx);
+
                 return (
                     <group key={`wall-control-${i}`}>
+                        <mesh
+                            position={[midX, 0.1, midZ]}
+                            rotation={[0, -angle, 0]}
+                            onPointerDown={(e) => {
+                                e.stopPropagation();
+
+                                const rect = gl.domElement.getBoundingClientRect();
+                                const mouseX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                                const mouseY = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+                                raycaster.setFromCamera(new THREE.Vector2(mouseX, mouseY), camera);
+                                const target = new THREE.Vector3();
+                                raycaster.ray.intersectPlane(dragPlane, target);
+
+                                setDragWallIndex(i);
+                                setWallDragStart({ x: target.x, z: target.z });
+                                setInitialCorners(structuredClone(corners));
+                                setInitialFurniture(structuredClone(furniture));
+                                setIsDragging(true);
+                                document.body.style.cursor = 'grabbing';
+                            }}
+                            onPointerOver={() => {
+                                if (dragIndex === null && dragWallIndex === null) document.body.style.cursor = 'grab';
+                            }}
+                            onPointerOut={() => {
+                                if (dragIndex === null && dragWallIndex === null) document.body.style.cursor = 'auto';
+                            }}
+                        >
+                            <boxGeometry args={[wallLen - 0.2, 0.2, 0.2]} />
+                            <meshBasicMaterial color="red" transparent opacity={0} depthWrite={false} />
+                        </mesh>
+
                         <group position={[midX, 0.1, midZ]}>
                             <Html center zIndexRange={[50, 0]}>
                                 <div style={{ position: 'relative' }}>
                                     <div
                                         onClick={(e) => {
                                             e.stopPropagation();
-                                            if (dragWallIndex !== null) return;
-                                            if (activeWallIndex === i) {
-                                                setActiveWallIndex(null);
-                                            } else {
-                                                setActiveWallIndex(i);
-                                            }
+                                            splitWall(i);
                                         }}
                                         style={{
                                             width: '20px',
                                             height: '20px',
-                                            background: activeWallIndex === i ? '#4a90e2' : 'white',
+                                            background: 'white',
                                             borderRadius: '50%',
                                             display: 'flex',
                                             alignItems: 'center',
@@ -193,91 +266,16 @@ export const RoomShapeControls = () => {
                                             border: '1px solid #ccc',
                                             fontSize: '14px',
                                             fontWeight: 'bold',
-                                            color: activeWallIndex === i ? 'white' : '#555',
+                                            color: '#555',
                                             marginBottom: '30px',
                                             cursor: 'pointer',
                                             pointerEvents: 'auto',
-                                            transform: activeWallIndex === i ? 'scale(1.1)' : 'scale(1)'
                                         }}
+                                        onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.1)'}
+                                        onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
                                     >
-                                        {activeWallIndex === i ? '×' : '+'}
+                                        +
                                     </div>
-
-                                    {activeWallIndex === i && (
-                                        <div style={{
-                                            position: 'absolute',
-                                            top: '-40px',
-                                            left: '50%',
-                                            transform: 'translateX(-50%)',
-                                            background: '#222',
-                                            padding: '4px',
-                                            borderRadius: '6px',
-                                            boxShadow: '0 2px 8px rgba(0,0,0,0.2)',
-                                            display: 'flex',
-                                            gap: '4px',
-                                            zIndex: 100
-                                        }}>
-                                            <button
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-
-                                                    const rect = gl.domElement.getBoundingClientRect();
-
-                                                    const mouseX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-                                                    const mouseY = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-
-                                                    raycaster.setFromCamera(new THREE.Vector2(mouseX, mouseY), camera);
-                                                    const target = new THREE.Vector3();
-                                                    raycaster.ray.intersectPlane(dragPlane, target);
-
-                                                    setDragWallIndex(i);
-                                                    setWallDragStart({ x: target.x, z: target.z });
-                                                    setInitialCorners(JSON.parse(JSON.stringify(corners)));
-                                                    setActiveWallIndex(null);
-                                                    setIsDragging(true);
-                                                    document.body.style.cursor = 'move';
-                                                }}
-                                                style={{
-                                                    padding: '4px 8px',
-                                                    border: 'none',
-                                                    borderRadius: '4px',
-                                                    background: 'transparent',
-                                                    cursor: 'pointer',
-                                                    fontSize: '11px',
-                                                    whiteSpace: 'nowrap',
-                                                    color: '#fff',
-                                                    fontWeight: '500'
-                                                }}
-                                                onMouseEnter={(e) => e.currentTarget.style.background = '#444'}
-                                                onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
-                                            >
-                                                Drag
-                                            </button>
-                                            <div style={{ width: '1px', background: '#444', margin: '2px 0' }} />
-                                            <button
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    splitWall(i);
-                                                    setActiveWallIndex(null);
-                                                }}
-                                                style={{
-                                                    padding: '4px 8px',
-                                                    border: 'none',
-                                                    borderRadius: '4px',
-                                                    background: 'transparent',
-                                                    cursor: 'pointer',
-                                                    fontSize: '11px',
-                                                    whiteSpace: 'nowrap',
-                                                    color: '#fff',
-                                                    fontWeight: '500'
-                                                }}
-                                                onMouseEnter={(e) => e.currentTarget.style.background = '#444'}
-                                                onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
-                                            >
-                                                Split
-                                            </button>
-                                        </div>
-                                    )}
                                 </div>
                             </Html>
                         </group>
@@ -307,12 +305,6 @@ const WallMeasurement = ({ start, end, onUpdate }: { start: { x: number, z: numb
     const [value, setValue] = useState((dist * 100).toFixed(0));
     const [isEditing, setIsEditing] = useState(false);
 
-    useEffect(() => {
-        if (!isEditing) {
-            setValue((dist * 100).toFixed(0));
-        }
-    }, [dist, isEditing]);
-
     const handleCommit = () => {
         setIsEditing(false);
         const num = parseFloat(value);
@@ -339,7 +331,7 @@ const WallMeasurement = ({ start, end, onUpdate }: { start: { x: number, z: numb
             <div
                 onClick={(e) => {
                     e.stopPropagation();
-                    setValue(dist.toFixed(2));
+                    setValue((dist * 100).toFixed(0));
                     setIsEditing(true);
                 }}
                 style={{

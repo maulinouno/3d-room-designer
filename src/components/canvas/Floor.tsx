@@ -7,7 +7,7 @@ export const Floor = () => {
     const corners = useStore((state) => state.corners);
     const floorConfig = useStore((state) => state.floor);
 
-    const { scene } = useGLTF(floorConfig.modelUrl || '/models/tile_floor.glb');
+    const { scene } = useGLTF(floorConfig.modelUrl || '/models/floors/tile_floor.glb');
 
     const material = useMemo(() => {
         let mat: THREE.Material | undefined;
@@ -34,7 +34,7 @@ export const Floor = () => {
             return clonedMat;
         }
 
-        return new THREE.MeshStandardMaterial({ color: '#e0e0e0', side: THREE.DoubleSide });
+        return new THREE.MeshStandardMaterial({ color: '#666666', side: THREE.DoubleSide });
     }, [scene]);
 
 

@@ -1,7 +1,6 @@
 import { useStore } from '../../store/useStore';
 import productsData from '../../data/products.json';
 
-// Type definition for product
 type Product = {
     category: string;
     price: number;
@@ -30,7 +29,22 @@ export const ProductDetailPanel = () => {
         : '';
 
     return (
-        <div className="panel right">
+        <div style={{
+            position: 'absolute',
+            top: '80px',
+            right: '20px',
+            width: '260px',
+            background: 'rgba(255, 255, 255, 0.9)',
+            padding: '15px',
+            borderRadius: '12px',
+            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)',
+            pointerEvents: 'auto',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '10px',
+            maxHeight: 'calc(100vh - 120px)',
+            overflowY: 'auto'
+        }}>
             <div className="panel-header" style={{
                 display: 'flex',
                 justifyContent: 'space-between',
@@ -39,7 +53,7 @@ export const ProductDetailPanel = () => {
                 borderBottom: '1px solid #eee',
                 paddingBottom: '0.5rem'
             }}>
-                <h3 style={{ margin: 0 }}>Properties</h3>
+                <h3 style={{ margin: 0 }}>Product Detail</h3>
                 <button
                     className="close-btn"
                     onClick={() => selectFurniture(null)}
@@ -93,13 +107,15 @@ export const ProductDetailPanel = () => {
                         style={{
                             display: 'block',
                             width: '100%',
-                            padding: '8px',
+                            boxSizing: 'border-box',
+                            marginTop: '10px',
+                            padding: '6px',
                             background: '#007bff',
                             color: 'white',
                             textAlign: 'center',
                             borderRadius: '4px',
                             textDecoration: 'none',
-                            fontSize: '0.9rem',
+                            fontSize: '0.8rem',
                             fontWeight: '500'
                         }}
                     >

@@ -24,8 +24,15 @@ const Wall = ({ id, position, size, rotation, normal }: {
         );
     }, [furniture, id]);
 
+    const viewMode = useStore(state => state.viewMode);
+
     useFrame(({ camera }) => {
         if (!meshRef.current) return;
+
+        if (viewMode === '2D') {
+            meshRef.current.visible = true;
+            return;
+        }
 
         const wallPos = new THREE.Vector3();
         meshRef.current.getWorldPosition(wallPos);
@@ -50,27 +57,34 @@ const Wall = ({ id, position, size, rotation, normal }: {
         return itemP;
     };
 
+    const isDragging = useStore(state => state.isDragging);
+
     return (
         <group position={position} rotation={rotation}>
             <mesh ref={meshRef} castShadow receiveShadow>
-                <Geometry useGroups>
-                    <Base>
-                        <boxGeometry args={size} />
-                        <meshStandardMaterial color="#eeeeee" />
-                    </Base>
-                    {attachedItems.map(item => {
-                        const localPos = getLocalPos(item.position);
-                        const width = item.size ? item.size[0] * 0.95 : 1;
-                        const height = item.size ? item.size[1] * 0.95 : 2;
-                        const depth = wallThickness * 2;
+                {isDragging ? (
+                    <boxGeometry args={size} />
+                ) : (
+                    <Geometry useGroups>
+                        <Base>
+                            <boxGeometry args={size} />
+                            <meshStandardMaterial color="#888888" />
+                        </Base>
+                        {attachedItems.map(item => {
+                            const localPos = getLocalPos(item.position);
+                            const width = item.size ? item.size[0] * 0.95 : 1;
+                            const height = item.size ? item.size[1] * 0.95 : 2;
+                            const depth = wallThickness * 2;
 
-                        return (
-                            <Subtraction key={item.id} position={[localPos.x, localPos.y, 0]}>
-                                <boxGeometry args={[width, height, depth]} />
-                            </Subtraction>
-                        );
-                    })}
-                </Geometry>
+                            return (
+                                <Subtraction key={item.id} position={[localPos.x, localPos.y, 0]}>
+                                    <boxGeometry args={[width, height, depth]} />
+                                </Subtraction>
+                            );
+                        })}
+                    </Geometry>
+                )}
+                {isDragging && <meshStandardMaterial color="#888888" />}
             </mesh>
         </group>
     );

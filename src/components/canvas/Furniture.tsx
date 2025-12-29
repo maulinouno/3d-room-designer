@@ -22,7 +22,13 @@ export const Furniture = ({ item }: FurnitureProps) => {
 
     const { camera, gl, raycaster } = useThree();
 
-    const [group, setGroup] = useState<THREE.Group | null>(null);
+    const groupRef = useRef<THREE.Group>(null);
+    const [isGroupReady, setIsGroupReady] = useState(false);
+    const setGroup = useCallback((node: THREE.Group | null) => {
+        groupRef.current = node;
+        setIsGroupReady(!!node);
+    }, []);
+
     const [hovered, setHovered] = useState(false);
     const [isLocalDragging, setIsLocalDragging] = useState(false);
 
@@ -94,7 +100,6 @@ export const Furniture = ({ item }: FurnitureProps) => {
                 const dx = end.x - start.x;
                 const dz = end.z - start.z;
 
-                // Base angle from the wall tangent
                 let angle = -Math.atan2(dz, dx);
 
                 if (isWindowOrDoor) {
@@ -121,7 +126,7 @@ export const Furniture = ({ item }: FurnitureProps) => {
 
         return { pos: bestPos, rot: bestRot, wallId: bestWallId };
 
-    }, [corners, item.name, item.attachedToWall]);
+    }, [corners, item.name, item.attachedToWall, getCentroid]);
 
     const handlePointerDown = (e: ThreeEvent<PointerEvent>) => {
         e.stopPropagation();
@@ -131,6 +136,7 @@ export const Furniture = ({ item }: FurnitureProps) => {
         setIsDragging(true);
         setIsLocalDragging(true);
 
+        const group = groupRef.current;
         if (group) {
             dragPlane.current.setFromNormalAndCoplanarPoint(new THREE.Vector3(0, 1, 0), group.position);
 
@@ -175,13 +181,13 @@ export const Furniture = ({ item }: FurnitureProps) => {
                 });
             }
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+    }, [corners, item.attachedToWall, item.id, item.position, item.rotation, snapToWalls, updateFurniture]);
 
     useEffect(() => {
         if (!isLocalDragging) return;
 
         const handlePointerMove = (e: PointerEvent) => {
+            const group = groupRef.current;
             if (!group) return;
 
             const rect = gl.domElement.getBoundingClientRect();
@@ -213,6 +219,7 @@ export const Furniture = ({ item }: FurnitureProps) => {
             setIsDragging(false);
             setIsLocalDragging(false);
 
+            const group = groupRef.current;
             if (group) {
                 const updates: Partial<FurnitureItem> = {
                     position: [group.position.x, group.position.y, group.position.z],
@@ -230,7 +237,7 @@ export const Furniture = ({ item }: FurnitureProps) => {
             window.removeEventListener('pointermove', handlePointerMove);
             window.removeEventListener('pointerup', handlePointerUp);
         };
-    }, [isLocalDragging, camera, gl, raycaster, group, item.id, item.attachedToWall, updateFurniture, snapToWalls, setIsDragging]);
+    }, [isLocalDragging, camera, gl, raycaster, isGroupReady, item.id, item.attachedToWall, updateFurniture, snapToWalls, setIsDragging]);
 
 
     const handlePointerOver = (e: ThreeEvent<PointerEvent>) => {
@@ -292,7 +299,9 @@ export const Furniture = ({ item }: FurnitureProps) => {
 
 
     useFrame(({ camera }) => {
-        if (!item.attachedToWall || !group || typeof item.attachedToWall !== 'string' || !item.attachedToWall.startsWith('wall-')) return;
+        if (!item.attachedToWall || typeof item.attachedToWall !== 'string' || !item.attachedToWall.startsWith('wall-')) return;
+        const group = groupRef.current;
+        if (!group) return;
 
         const wallIndex = parseInt(item.attachedToWall.split('-')[1], 10);
         if (isNaN(wallIndex) || !corners[wallIndex]) return;
@@ -331,33 +340,40 @@ export const Furniture = ({ item }: FurnitureProps) => {
 
     const [localRotation, setLocalRotation] = useState(item.rotation[1]);
     const currentRotationRef = useRef(item.rotation[1]);
+    const [prevRotationY, setPrevRotationY] = useState(item.rotation[1]);
+
+    if (item.rotation[1] !== prevRotationY) {
+        setPrevRotationY(item.rotation[1]);
+        setLocalRotation(item.rotation[1]);
+    }
 
     useEffect(() => {
-        setLocalRotation(item.rotation[1]);
         currentRotationRef.current = item.rotation[1];
     }, [item.rotation]);
 
     const handleRotate = useCallback((angle: number) => {
+        const group = groupRef.current;
         if (group) {
-            // eslint-disable-next-line react-hooks/immutability
             group.rotation.y = angle;
             setLocalRotation(angle);
             currentRotationRef.current = angle;
         }
-    }, [group]);
+    }, []);
 
     const handleRotateEnd = useCallback(() => {
+        const group = groupRef.current;
         if (group) {
             updateFurniture(item.id, {
                 rotation: [group.rotation.x, currentRotationRef.current, group.rotation.z]
             });
         }
-    }, [group, item.id, updateFurniture]);
+    }, [item.id, updateFurniture]);
+
 
     return (
         <>
-            {isSelected && group && !isLocalDragging && isRotatable && (
-                <group position={[group.position.x, 0.01, group.position.z]}>
+            {isSelected && isGroupReady && !isLocalDragging && isRotatable && (
+                <group position={[item.position[0], 0.01, item.position[2]]}>
                     <RotationControl
                         rotation={localRotation}
                         onRotate={handleRotate}

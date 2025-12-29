@@ -20,11 +20,9 @@ export const PriceSummary = () => {
     const selectedId = useStore(state => state.selectedId);
 
     const { totalPrice, totalItems, itemDetails } = useMemo(() => {
-        let total = 0;
         const details = furniture.map(item => {
             const product = products.find(p => p.category === item.name);
             const price = product ? product.price : 0;
-            total += price;
             return {
                 ...item,
                 price,
@@ -32,6 +30,8 @@ export const PriceSummary = () => {
                 displayName: product?.category || item.name
             };
         });
+
+        const total = details.reduce((sum, item) => sum + item.price, 0);
 
         return {
             totalPrice: total,

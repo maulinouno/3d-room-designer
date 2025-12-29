@@ -10,6 +10,7 @@ type Product = {
     dimensions: string;
     image: string;
     link: string;
+    glb: string;
 };
 
 const products = productsData as Product[];
@@ -28,7 +29,7 @@ export const FurnitureDock = () => {
     };
 
     const handleAddProduct = (product: Product) => {
-        const modelPath = `/models/${product.category.toLowerCase()}.glb`;
+        const modelPath = product.glb;
 
         let position: [number, number, number] = [0, 0, 0];
         if (product.category === 'Table') position = [2, 0, 0];
@@ -85,7 +86,21 @@ export const FurnitureDock = () => {
                 </>
             )}
 
-            <div className="bottom-dock">
+            <div style={{
+                position: 'absolute',
+                bottom: '20px',
+                left: '50%',
+                transform: 'translateX(-50%)',
+                display: 'flex',
+                gap: '10px',
+                padding: '10px 20px',
+                background: 'rgba(255, 255, 255, 0.9)',
+                borderRadius: '24px',
+                boxShadow: '0 8px 32px rgba(0, 0, 0, 0.1)',
+                backdropFilter: 'blur(10px)',
+                pointerEvents: 'auto',
+                border: '1px solid rgba(255, 255, 255, 0.5)'
+            }}>
                 <div className="furniture-grid-item" onClick={() => handleCategoryClick('Table')} title="Tables">
                     <img src={getProductImage('Table')} alt="Table" style={{ width: '30px', height: '30px', objectFit: 'contain', marginBottom: '2px' }} />
                     <span style={{ fontSize: '0.6rem', color: '#555', fontWeight: '600' }}>Table</span>

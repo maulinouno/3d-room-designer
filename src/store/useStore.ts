@@ -42,6 +42,7 @@ type StoreState = {
 
     addCorner: (corner: { x: number; z: number }) => void;
     moveCorner: (index: number, x: number, z: number) => void;
+    dragWall: (wallIndex: number, c1: { x: number, z: number }, c2: { x: number, z: number }, furnitureUpdates: { id: string, position: [number, number, number] }[]) => void;
     splitWall: (index: number) => void;
     setRoomComplete: (isComplete: boolean) => void;
     resetRoom: () => void;
@@ -143,6 +144,41 @@ export const useStore = create<StoreState>((set) => {
                 const bounds = calculateBounds(newCorners);
                 return {
                     corners: newCorners,
+                    roomSize: { width: bounds.width, depth: bounds.depth },
+                    roomPosition: { x: bounds.x, z: bounds.z }
+                };
+                return {
+                    corners: newCorners,
+                    roomSize: { width: bounds.width, depth: bounds.depth },
+                    roomPosition: { x: bounds.x, z: bounds.z }
+                };
+            }),
+
+        dragWall: (wallIndex, c1, c2, furnitureUpdates) =>
+            set((state) => {
+                const newCorners = [...state.corners];
+                const i1 = wallIndex;
+                const i2 = (wallIndex + 1) % newCorners.length;
+
+                if (newCorners[i1]) newCorners[i1] = c1;
+                if (newCorners[i2]) newCorners[i2] = c2;
+
+                const bounds = calculateBounds(newCorners);
+
+                let newFurniture = state.furniture;
+                if (furnitureUpdates && furnitureUpdates.length > 0) {
+                    newFurniture = state.furniture.map(item => {
+                        const update = furnitureUpdates.find(u => u.id === item.id);
+                        if (update) {
+                            return { ...item, position: update.position };
+                        }
+                        return item;
+                    });
+                }
+
+                return {
+                    corners: newCorners,
+                    furniture: newFurniture,
                     roomSize: { width: bounds.width, depth: bounds.depth },
                     roomPosition: { x: bounds.x, z: bounds.z }
                 };

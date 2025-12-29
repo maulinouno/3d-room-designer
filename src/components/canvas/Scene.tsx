@@ -1,6 +1,6 @@
 import { Canvas } from '@react-three/fiber';
 import * as THREE from 'three';
-import { OrbitControls, PerspectiveCamera, OrthographicCamera, Environment } from '@react-three/drei';
+import { OrbitControls, PerspectiveCamera, OrthographicCamera, Environment, ContactShadows } from '@react-three/drei';
 import { Suspense } from 'react';
 import { Floor } from './Floor';
 import { Walls } from './Walls';
@@ -8,7 +8,17 @@ import { Ceiling } from './Ceiling';
 import { Furniture } from './Furniture';
 import { RoomShapeControls } from './RoomShapeControls';
 import { useStore } from '../../store/useStore';
+import { Lighting } from './Lighting';
 import { CameraAdjuster } from './CameraAdjuster';
+
+const WEBGL_AVAILABLE = (() => {
+    try {
+        const canvas = document.createElement('canvas');
+        return !!(window.WebGLRenderingContext && (canvas.getContext('webgl') || canvas.getContext('experimental-webgl')));
+    } catch {
+        return false;
+    }
+})();
 
 export const Scene = () => {
     const furniture = useStore((state) => state.furniture);
@@ -16,11 +26,58 @@ export const Scene = () => {
     const isDragging = useStore((state) => state.isDragging);
     const viewMode = useStore((state) => state.viewMode);
 
+    if (!WEBGL_AVAILABLE) {
+        return (
+            <div style={{
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                width: '100%',
+                height: '100%',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'center',
+                alignItems: 'center',
+                background: '#f0f0f0',
+                color: '#ff4444',
+                padding: '20px',
+                textAlign: 'center',
+                zIndex: 1000,
+                fontFamily: 'sans-serif'
+            }}>
+                <h2 style={{ fontSize: '24px', marginBottom: '10px' }}>WebGL Not Supported</h2>
+                <p style={{ maxWidth: '400px', lineHeight: '1.6' }}>
+                    Your browser or device does not have WebGL. Please enable hardware acceleration, or use a browser that supports WebGL.
+                </p>
+                <button
+                    onClick={() => window.location.reload()}
+                    style={{
+                        marginTop: '20px',
+                        padding: '10px 20px',
+                        fontSize: '16px',
+                        background: '#333',
+                        color: 'white',
+                        border: 'none',
+                        borderRadius: '4px',
+                        cursor: 'pointer'
+                    }}
+                >
+                    Reload Page
+                </button>
+            </div>
+        );
+    }
+
     return (
         <Canvas
+            shadows
             dpr={[1, 1.5]}
             onPointerMissed={() => selectFurniture(null)}
-            gl={{ antialias: true, preserveDrawingBuffer: true }}
+            gl={{
+                antialias: false,
+                preserveDrawingBuffer: true,
+                failIfMajorPerformanceCaveat: false
+            }}
         >
             {viewMode === '3D' ? (
                 <PerspectiveCamera position={[5, 8, 8]} fov={50} makeDefault />
@@ -39,11 +96,7 @@ export const Scene = () => {
 
             <Environment preset="apartment" blur={0.8} />
 
-            <ambientLight intensity={0.7} />
-            <directionalLight
-                position={[5, 10, 5]}
-                intensity={1}
-            />
+            <Lighting />
 
             <group>
                 <Suspense fallback={null}>
@@ -59,6 +112,15 @@ export const Scene = () => {
                     </Suspense>
                 ))}
             </group>
+
+            <ContactShadows
+                position={[0, 0.01, 0]}
+                opacity={0.4}
+                scale={40}
+                blur={2}
+                far={4.5}
+                frames={isDragging ? 0 : 1}
+            />
 
             <CameraAdjuster />
 

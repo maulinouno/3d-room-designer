@@ -6,7 +6,8 @@
         "material": "Solid Wood (Jati)",
         "dimensions": "120cm x 60cm x 75cm",
         "image": "/product_images/table.avif",
-        "link": "https://www.renos.id/p/highpoint/highpoint-meja-kerja-meja-belajar-minimalis-unik-bremen-cokelat"
+        "link": "https://www.renos.id/p/highpoint/highpoint-meja-kerja-meja-belajar-minimalis-unik-bremen-cokelat",
+        "glb": "/models/tables/table.glb"
     },
     {
         "category": "Table",
@@ -15,7 +16,8 @@
         "material": "Glass & Steel",
         "dimensions": "100cm x 100cm x 75cm",
         "image": "/product_images/table.avif",
-        "link": "https://example.com/table-glass"
+        "link": "https://example.com/table-glass",
+        "glb": "/models/tables/table.glb"
     },
     {
         "category": "Bed",
@@ -24,7 +26,8 @@
         "material": "Plywood & Fabric",
         "dimensions": "200cm x 160cm",
         "image": "/product_images/bed.avif",
-        "link": "https://www.renos.id/p/belmont-mattress-official/belmont-mattress-kasur-type-infinity-satu-set-divan-sandaran"
+        "link": "https://www.renos.id/p/belmont-mattress-official/belmont-mattress-kasur-type-infinity-satu-set-divan-sandaran",
+        "glb": "/models/beds/bed.glb"
     },
     {
         "category": "Cabinet",
@@ -33,7 +36,8 @@
         "material": "HDF High Gloss",
         "dimensions": "80cm x 40cm x 180cm",
         "image": "/product_images/cabinet.avif",
-        "link": "https://www.renos.id/p/melody-furniture/furniture-lemari-kabinet-pajang-wales-showcase"
+        "link": "https://www.renos.id/p/melody-furniture/furniture-lemari-kabinet-pajang-wales-showcase",
+        "glb": "/models/cabinets/cabinet.glb"
     },
     {
         "category": "Door",
@@ -42,7 +46,8 @@
         "material": "Mahogany",
         "dimensions": "80cm x 200cm",
         "image": "/product_images/door.png",
-        "link": "https://www.renos.id/p/tennesy/tennesy-hiasan-dinding-gantung-doa-30x10cm-pajangan-pintu-hiasan-dinding-dekorasi-rumah"
+        "link": "https://www.renos.id/p/tennesy/tennesy-hiasan-dinding-gantung-doa-30x10cm-pajangan-pintu-hiasan-dinding-dekorasi-rumah",
+        "glb": "/models/doors/door.glb"
     },
     {
         "category": "Window",
@@ -51,6 +56,7 @@
         "material": "Aluminium & Glass",
         "dimensions": "100cm x 120cm",
         "image": "/product_images/window.png",
-        "link": "https://www.renos.id/p/emmehome/vitrase-gorden-jendela-putih-uk-100x200-putih-tipe-plisket"
+        "link": "https://www.renos.id/p/emmehome/vitrase-gorden-jendela-putih-uk-100x200-putih-tipe-plisket",
+        "glb": "/models/windows/window.glb"
     }
 ]

@@ -2,7 +2,7 @@ import { useState, useMemo, useEffect, useRef } from 'react';
 import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useStore } from '../../store/useStore';
-import { Html } from '@react-three/drei';
+import { Html, Line } from '@react-three/drei';
 
 export const RoomShapeControls = () => {
     const viewMode = useStore((state) => state.viewMode);
@@ -18,6 +18,7 @@ export const RoomShapeControls = () => {
     const [wallDragStart, setWallDragStart] = useState<{ x: number, z: number } | null>(null);
     const [initialCorners, setInitialCorners] = useState<{ x: number, z: number }[]>([]);
     const [initialFurniture, setInitialFurniture] = useState<typeof furniture>([]);
+    const [alignmentLines, setAlignmentLines] = useState<{ start: [number, number, number], end: [number, number, number] }[]>([]);
 
     const { camera, raycaster, gl } = useThree();
     const dragPlane = useMemo(() => new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), []);
@@ -41,8 +42,33 @@ export const RoomShapeControls = () => {
             if (raycaster.ray.intersectPlane(dragPlane, target)) {
 
                 const snap = 0.01;
-                const snappedX = Math.round(target.x / snap) * snap;
-                const snappedZ = Math.round(target.z / snap) * snap;
+                let snappedX = Math.round(target.x / snap) * snap;
+                let snappedZ = Math.round(target.z / snap) * snap;
+
+                const newLines: { start: [number, number, number], end: [number, number, number] }[] = [];
+                const alignThreshold = 0.2;
+
+                initialCorners.forEach((c, i) => {
+                    if (i === dragIndex) return;
+
+                    if (Math.abs(snappedX - c.x) < alignThreshold) {
+                        snappedX = c.x;
+                        newLines.push({
+                            start: [c.x, 0.1, snappedZ],
+                            end: [c.x, 0.1, c.z]
+                        });
+                    }
+
+                    if (Math.abs(snappedZ - c.z) < alignThreshold) {
+                        snappedZ = c.z;
+                        newLines.push({
+                            start: [snappedX, 0.1, c.z],
+                            end: [c.x, 0.1, c.z]
+                        });
+                    }
+                });
+
+                setAlignmentLines(newLines);
                 moveCorner(dragIndex, snappedX, snappedZ);
             }
         };
@@ -50,6 +76,7 @@ export const RoomShapeControls = () => {
         const handlePointerUp = () => {
             if (dragIndex !== null) {
                 setDragIndex(null);
+                setAlignmentLines([]);
                 setIsDragging(false);
                 document.body.style.cursor = 'auto';
             }
@@ -64,7 +91,7 @@ export const RoomShapeControls = () => {
             window.removeEventListener('pointermove', handlePointerMove);
             window.removeEventListener('pointerup', handlePointerUp);
         };
-    }, [dragIndex, camera, dragPlane, moveCorner, gl.domElement, setIsDragging, raycaster]);
+    }, [dragIndex, camera, dragPlane, moveCorner, gl.domElement, setIsDragging, raycaster, initialCorners]);
 
     useEffect(() => {
         if (dragWallIndex === null || !wallDragStart) {
@@ -169,6 +196,7 @@ export const RoomShapeControls = () => {
                     onPointerDown={(e) => {
                         e.stopPropagation();
                         setDragIndex(i);
+                        setInitialCorners(corners);
                         setIsDragging(true);
                         document.body.style.cursor = 'grab';
                     }}
@@ -296,6 +324,20 @@ export const RoomShapeControls = () => {
                     </group>
                 );
             })}
+
+            {alignmentLines.map((line, i) => (
+                <Line
+                    key={`align-${i}`}
+                    points={[line.start, line.end]}
+                    color="red"
+                    lineWidth={2}
+                    dashed
+                    dashScale={5}
+                    gapSize={2}
+                    opacity={1}
+                    transparent
+                />
+            ))}
         </group>
     );
 };

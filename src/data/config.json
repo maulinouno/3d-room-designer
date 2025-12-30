@@ -5,8 +5,8 @@
         "ceilingHeight": 3
     },
     "rotationControl": {
-        "ringThickness": 0.06,
-        "knobSize": 0.06
+        "ringThickness": 0.04,
+        "knobSize": 0.04
     },
     "initialState": {
         "room": {

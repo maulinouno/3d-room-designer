@@ -12,6 +12,7 @@ export type FurnitureItem = {
     color?: string;
     name: string;
     size?: [number, number, number];
+    centerOffset?: [number, number, number];
 };
 
 type ViewMode = '2D' | '3D';

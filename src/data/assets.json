@@ -1,0 +1,136 @@
+{
+    "doors": [
+        {
+            "id": "door-single",
+            "name": "Single Door",
+            "path": "/assets/doors/single-door.glb",
+            "image": "/assets/doors/single-door.jpg",
+            "type": "Door"
+        },
+        {
+            "id": "door-single-glass",
+            "name": "Single Glass Door",
+            "path": "/assets/doors/single-door-glass.glb",
+            "image": "/assets/doors/single-door-glass.jpg",
+            "type": "Door"
+        },
+        {
+            "id": "door-double",
+            "name": "Double Door",
+            "path": "/assets/doors/double-door.glb",
+            "image": "/assets/doors/double-door.jpg",
+            "type": "Door"
+        },
+        {
+            "id": "door-double-glass",
+            "name": "Double Glass Door",
+            "path": "/assets/doors/double-door-glass.glb",
+            "image": "/assets/doors/double-door-glass.jpg",
+            "type": "Door"
+        },
+        {
+            "id": "door-sliding-glass",
+            "name": "Sliding Glass Door",
+            "path": "/assets/doors/sliding-door-glass.glb",
+            "image": "/assets/doors/slliding-door-glass.jpg",
+            "type": "Door"
+        }
+    ],
+    "windows": [
+        {
+            "id": "window-single",
+            "name": "Single Window",
+            "path": "/assets/windows/single-window.glb",
+            "image": "/assets/windows/single-window.jpg",
+            "type": "Window"
+        },
+        {
+            "id": "window-horizontal",
+            "name": "Horizontal Window",
+            "path": "/assets/windows/horizontal-window.glb",
+            "image": "/assets/windows/horizontal-window.jpg",
+            "type": "Window"
+        },
+        {
+            "id": "window-vertical",
+            "name": "Vertical Window",
+            "path": "/assets/windows/vertical-window.glb",
+            "image": "/assets/windows/vertical-window.jpg",
+            "type": "Window"
+        },
+        {
+            "id": "window-sliding",
+            "name": "Sliding Window",
+            "path": "/assets/windows/sliding-window.glb",
+            "image": "/assets/windows/sliding-window.jpg",
+            "type": "Window"
+        },
+        {
+            "id": "window-split",
+            "name": "Split Window",
+            "path": "/assets/windows/split-window.glb",
+            "image": "/assets/windows/split-window.jpg",
+            "type": "Window"
+        }
+    ],
+    "floors": [
+        {
+            "id": "floor-standard",
+            "name": "Standard Floor",
+            "path": "/assets/floors/floor.glb",
+            "image": "/assets/floors/floor.png",
+            "type": "Floor"
+        },
+        {
+            "id": "floor-medium-tile",
+            "name": "Medium Tile Floor",
+            "path": "/assets/floors/floor-1.glb",
+            "image": "/assets/floors/floor-1.png",
+            "type": "Floor"
+        },
+        {
+            "id": "floor-large-tile",
+            "name": "Large Tile Floor",
+            "path": "/assets/floors/floor-2.glb",
+            "image": "/assets/floors/floor-2.png",
+            "type": "Floor"
+        },
+        {
+            "id": "floor-small-tile",
+            "name": "Small Tile Floor",
+            "path": "/assets/floors/floor-3.glb",
+            "image": "/assets/floors/floor-3.png",
+            "type": "Floor"
+        }
+    ],
+    "walls": [
+        {
+            "id": "wall-standard",
+            "name": "Standard Wall",
+            "path": "/assets/walls/wall.glb",
+            "image": "/assets/walls/wall.jpg",
+            "type": "Wall"
+        },
+        {
+            "id": "wall-wood",
+            "name": "Wood Wall",
+            "path": "/assets/walls/wall-1.glb",
+            "image": "/assets/walls/wall-1.jpg",
+            "type": "Wall"
+        },
+        {
+            "id": "wall-painted",
+            "name": "Painted Wall",
+            "path": "/assets/walls/wall-2.glb",
+            "image": "/assets/walls/wall-2.jpg",
+            "type": "Wall"
+        },
+        {
+            "id": "wall-brick",
+            "name": "Brick Wall",
+            "path": "/assets/walls/wall-3.glb",
+            "image": "/assets/walls/wall-3.jpg",
+            "type": "Wall"
+        }
+    ]
+}

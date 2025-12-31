@@ -22,7 +22,7 @@ export const ProductDetailPanel = () => {
 
     const productDetails = selectedItem ? products.find(p => p.category === selectedItem.name) : null;
 
-    if (!selectedItem) return null;
+    if (!selectedItem || !productDetails) return null;
 
     const formattedPrice = productDetails
         ? new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(productDetails.price)

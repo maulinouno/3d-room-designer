@@ -1,4 +1,4 @@
-import { useStore } from '../../store/useStore';
+import { useStore, type FurnitureItem } from '../../store/useStore';
 import productsData from '../../data/products.json';
 import { useMemo, useState } from 'react';
 
@@ -22,20 +22,21 @@ export const PriceSummary = () => {
     const { totalPrice, totalItems, itemDetails } = useMemo(() => {
         const details = furniture.map(item => {
             const product = products.find(p => p.category === item.name);
-            const price = product ? product.price : 0;
+            if (!product) return null;
+
             return {
                 ...item,
-                price,
-                image: product?.image,
-                displayName: product?.category || item.name
+                price: product.price,
+                image: product.image,
+                displayName: product.category
             };
-        });
+        }).filter(item => item !== null) as (FurnitureItem & { price: number; image: string; displayName: string })[];
 
         const total = details.reduce((sum, item) => sum + item.price, 0);
 
         return {
             totalPrice: total,
-            totalItems: furniture.length,
+            totalItems: details.length,
             itemDetails: details
         };
     }, [furniture]);

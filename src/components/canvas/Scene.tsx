@@ -115,7 +115,7 @@ export const Scene = () => {
 
             <ContactShadows
                 position={[0, 0.01, 0]}
-                opacity={0.4}
+                opacity={0.8}
                 scale={40}
                 blur={2}
                 far={4.5}
@@ -136,8 +136,7 @@ export const Scene = () => {
                     RIGHT: viewMode === '2D' ? THREE.MOUSE.ROTATE : THREE.MOUSE.PAN
                 }}
             />
-            {/* <axesHelper args={[5]} />
-            <gridHelper args={[20, 20]} /> */}
+
         </Canvas>
     );
 };

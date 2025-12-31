@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import './css/FurnitureDock.css';
 import { useStore } from '../../store/useStore';
 import productsData from '../../data/products.json';
 
@@ -19,10 +20,7 @@ export const FurnitureDock = () => {
     const addFurniture = useStore(state => state.addFurniture);
     const [activeCategory, setActiveCategory] = useState<string | null>(null);
 
-    const getProductImage = (category: string) => {
-        const product = products.find(p => p.category === category);
-        return product ? product.image : '';
-    };
+
 
     const handleCategoryClick = (category: string) => {
         setActiveCategory(category);
@@ -35,6 +33,7 @@ export const FurnitureDock = () => {
         if (product.category === 'Table') position = [2, 0, 0];
         if (product.category === 'Bed') position = [-2, 0, 0];
         if (product.category === 'Cabinet') position = [0, 0, -2];
+        if (product.category === 'Chair') position = [0, 0, 2];
 
         addFurniture({
             name: product.category,
@@ -86,34 +85,23 @@ export const FurnitureDock = () => {
                 </>
             )}
 
-            <div style={{
-                position: 'absolute',
-                bottom: '20px',
-                left: '50%',
-                transform: 'translateX(-50%)',
-                display: 'flex',
-                gap: '10px',
-                padding: '10px 20px',
-                background: 'rgba(255, 255, 255, 0.9)',
-                borderRadius: '24px',
-                boxShadow: '0 8px 32px rgba(0, 0, 0, 0.1)',
-                backdropFilter: 'blur(10px)',
-                pointerEvents: 'auto',
-                border: '1px solid rgba(255, 255, 255, 0.5)'
-            }}>
+            <div className="bottom-dock-container">
                 <div className="furniture-grid-item" onClick={() => handleCategoryClick('Table')} title="Tables">
-                    <img src={getProductImage('Table')} alt="Table" style={{ width: '30px', height: '30px', objectFit: 'contain', marginBottom: '2px' }} />
-                    <span style={{ fontSize: '0.6rem', color: '#555', fontWeight: '600' }}>Table</span>
+                    <span style={{ fontSize: '1.5rem' }}>🪑</span>
+                    <span className="label">Table</span>
                 </div>
                 <div className="furniture-grid-item" onClick={() => handleCategoryClick('Bed')} title="Beds">
-                    <img src={getProductImage('Bed')} alt="Bed" style={{ width: '30px', height: '30px', objectFit: 'contain', marginBottom: '2px' }} />
-                    <span style={{ fontSize: '0.6rem', color: '#555', fontWeight: '600' }}>Bed</span>
+                    <span style={{ fontSize: '1.5rem' }}>🛏️</span>
+                    <span className="label">Bed</span>
                 </div>
                 <div className="furniture-grid-item" onClick={() => handleCategoryClick('Cabinet')} title="Cabinets">
-                    <img src={getProductImage('Cabinet')} alt="Cabinet" style={{ width: '30px', height: '30px', objectFit: 'contain', marginBottom: '2px' }} />
-                    <span style={{ fontSize: '0.6rem', color: '#555', fontWeight: '600' }}>Cabinet</span>
+                    <span style={{ fontSize: '1.5rem' }}>🗄️</span>
+                    <span className="label">Cabinet</span>
                 </div>
-                {/* We could dynamically render categories from unique values in products array too */}
+                <div className="furniture-grid-item" onClick={() => handleCategoryClick('Chair')} title="Chairs">
+                    <span style={{ fontSize: '1.5rem' }}>🛋️</span>
+                    <span className="label">Chair</span>
+                </div>
             </div>
         </>
     );

@@ -18,10 +18,11 @@ const Wall = ({ id, position, size, rotation, normal }: {
     const furniture = useStore(state => state.furniture);
 
     const attachedItems = useMemo(() => {
-        return furniture.filter(item =>
+        const items = furniture.filter(item =>
             item.attachedToWall === id &&
             ['window', 'door'].some(t => item.name.toLowerCase().includes(t))
         );
+        return items;
     }, [furniture, id]);
 
     const viewMode = useStore(state => state.viewMode);
@@ -76,8 +77,14 @@ const Wall = ({ id, position, size, rotation, normal }: {
                             const height = item.size ? item.size[1] * 0.95 : 2;
                             const depth = wallThickness * 2;
 
+                            const isDoor = item.name.toLowerCase().includes('door');
+
+                            const yPos = isDoor
+                                ? -wallHeight / 2 + height / 2
+                                : localPos.y + (item.centerOffset?.[1] ?? 0);
+
                             return (
-                                <Subtraction key={item.id} position={[localPos.x, localPos.y, 0]}>
+                                <Subtraction key={item.id} position={[localPos.x, yPos, 0]}>
                                     <boxGeometry args={[width, height, depth]} />
                                 </Subtraction>
                             );

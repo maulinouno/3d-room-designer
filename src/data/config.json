@@ -30,14 +30,14 @@
             ],
             "defaultFloor": {
                 "type": "tile",
-                "modelUrl": "/models/floors/tile_floor.glb",
+                "modelUrl": "/assets/floors/floor.glb",
                 "scale": 1
             }
         },
         "furniture": [
             {
                 "id": "door-1",
-                "path": "/models/doors/door.glb",
+                "path": "/assets/doors/single-door.glb",
                 "name": "Door",
                 "position": [
                     0,
@@ -58,7 +58,7 @@
             },
             {
                 "id": "window-1",
-                "path": "/models/windows/window.glb",
+                "path": "/assets/windows/single-window.glb",
                 "name": "Window",
                 "position": [
                     0,

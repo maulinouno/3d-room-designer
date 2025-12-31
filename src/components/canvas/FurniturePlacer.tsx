@@ -1,5 +1,5 @@
 
-import { useRef, useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useThree, useFrame } from '@react-three/fiber';
 import { useStore } from '../../store/useStore';
 import { useGLTF } from '@react-three/drei';
@@ -9,12 +9,16 @@ import { validatePlacement } from '../../utils/placement';
 const GhostFurniture = ({ item, position, rotation, valid, onSizeCalculated }: any) => {
     const gltf = useGLTF(item.path) as any;
     const scene = gltf.scene;
-    const clone = useRef<THREE.Group>(null!);
+
+    // Memoize the clone so we don't recreate it every frame
+    const clonedScene = useMemo(() => scene.clone(true), [scene]);
     const [calculated, setCalculated] = useState(false);
 
     useEffect(() => {
-        if (scene && !calculated) {
-            const box = new THREE.Box3().setFromObject(scene);
+        // Calculate size from the ORIGINAL scene to be safe/consistent, 
+        // or the clone. Using clone is fine too.
+        if (clonedScene && !calculated) {
+            const box = new THREE.Box3().setFromObject(clonedScene);
             const size = new THREE.Vector3();
             box.getSize(size);
 
@@ -25,25 +29,49 @@ const GhostFurniture = ({ item, position, rotation, valid, onSizeCalculated }: a
             }
             setCalculated(true);
         }
-    }, [scene, item.size, onSizeCalculated, calculated]);
+    }, [clonedScene, item.size, onSizeCalculated, calculated]);
 
     useFrame(() => {
-        if (!clone.current) return;
-        clone.current.traverse((child: any) => {
+        if (!clonedScene) return;
+
+        clonedScene.traverse((child: any) => {
             if (child.isMesh) {
-                if (!child.userData.originalMaterial) child.userData.originalMaterial = child.material;
-                child.material = new THREE.MeshBasicMaterial({
-                    color: valid ? '#4ade80' : '#ef4444',
-                    transparent: true,
-                    opacity: 0.6,
-                    depthTest: false,
-                    depthWrite: false
-                });
+                // Ensure we are working with a cloned material
+                if (!child.userData.materialCloned) {
+                    child.material = child.material.clone();
+                    child.userData.materialCloned = true;
+                    // Force update for new material flags
+                    child.material.needsUpdate = true;
+                }
+
+                const mat = child.material as THREE.MeshStandardMaterial;
+
+                // Emissive Highlight
+                if (mat.emissive) {
+                    mat.emissive.setHex(valid ? 0x00ff00 : 0xff0000); // Green : Red
+                    mat.emissiveIntensity = valid ? 0.5 : 0.8;
+                }
+
+                // X-ray effect
+                if (mat.depthTest !== false) {
+                    mat.depthTest = false;
+                    mat.needsUpdate = true;
+                }
+                if (mat.depthWrite !== false) {
+                    mat.depthWrite = false;
+                    mat.needsUpdate = true;
+                }
+                if (mat.transparent !== true) {
+                    mat.transparent = true;
+                    mat.needsUpdate = true;
+                }
+                if (mat.opacity !== 0.8) {
+                    mat.opacity = 0.8;
+                    // Opacity usually doesn't need needsUpdate but transparency mode does
+                }
             }
         });
     });
-
-    const clonedScene = scene.clone(true);
 
     return (
         <group position={position} rotation={rotation} renderOrder={1000}>

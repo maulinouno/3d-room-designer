@@ -6,6 +6,7 @@ import { Floor } from './Floor';
 import { Walls } from './Walls';
 import { Ceiling } from './Ceiling';
 import { Furniture } from './Furniture';
+import { FurniturePlacer } from './FurniturePlacer';
 import { RoomShapeControls } from './RoomShapeControls';
 import { useStore } from '../../store/useStore';
 import { Lighting } from './Lighting';
@@ -111,6 +112,8 @@ export const Scene = () => {
                         <Furniture item={item} />
                     </Suspense>
                 ))}
+
+                <FurniturePlacer />
             </group>
 
             <ContactShadows

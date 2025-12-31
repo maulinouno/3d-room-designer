@@ -58,40 +58,33 @@ const Wall = ({ id, position, size, rotation, normal }: {
         return itemP;
     };
 
-    const isDragging = useStore(state => state.isDragging);
-
     return (
         <group position={position} rotation={rotation}>
             <mesh ref={meshRef} castShadow receiveShadow>
-                {isDragging ? (
-                    <boxGeometry args={size} />
-                ) : (
-                    <Geometry useGroups>
-                        <Base>
-                            <boxGeometry args={size} />
-                            <meshStandardMaterial color="#888888" />
-                        </Base>
-                        {attachedItems.map(item => {
-                            const localPos = getLocalPos(item.position);
-                            const width = item.size ? item.size[0] * 0.95 : 1;
-                            const height = item.size ? item.size[1] * 0.95 : 2;
-                            const depth = wallThickness * 2;
+                <Geometry useGroups>
+                    <Base>
+                        <boxGeometry args={size} />
+                        <meshStandardMaterial color="#888888" />
+                    </Base>
+                    {attachedItems.map(item => {
+                        const localPos = getLocalPos(item.position);
+                        const width = item.size ? item.size[0] * 0.95 : 1;
+                        const height = item.size ? item.size[1] * 0.95 : 2;
+                        const depth = wallThickness * 2;
 
-                            const isDoor = item.name.toLowerCase().includes('door');
+                        const isDoor = item.name.toLowerCase().includes('door');
 
-                            const yPos = isDoor
-                                ? -wallHeight / 2 + height / 2
-                                : localPos.y + (item.centerOffset?.[1] ?? 0);
+                        const yPos = isDoor
+                            ? -wallHeight / 2 + height / 2
+                            : localPos.y + (item.centerOffset?.[1] ?? 0);
 
-                            return (
-                                <Subtraction key={item.id} position={[localPos.x, yPos, 0]}>
-                                    <boxGeometry args={[width, height, depth]} />
-                                </Subtraction>
-                            );
-                        })}
-                    </Geometry>
-                )}
-                {isDragging && <meshStandardMaterial color="#888888" />}
+                        return (
+                            <Subtraction key={item.id} position={[localPos.x, yPos, 0]}>
+                                <boxGeometry args={[width, height, depth]} />
+                            </Subtraction>
+                        );
+                    })}
+                </Geometry>
             </mesh>
         </group>
     );
@@ -140,7 +133,7 @@ export const Walls = () => {
                 position: [midX, wallHeight / 2, midZ] as [number, number, number],
                 size: [length + wallThickness, wallHeight, wallThickness] as [number, number, number],
                 rotation: [0, rotationY, 0] as [number, number, number],
-                normal: [finalNx, 0, finalNz] as [number, number, number], // Use enforced normal
+                normal: [finalNx, 0, finalNz] as [number, number, number],
                 key: `wall-${i}-csg`
             };
         });

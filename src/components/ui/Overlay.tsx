@@ -4,6 +4,7 @@ import { PriceSummary } from './PriceSummary';
 import { RoomDimensions } from './RoomDimensions';
 import { ViewControls } from './ViewControls';
 import { AssetsCatalog } from './AssetsCatalog';
+import { Toast } from './Toast';
 
 export const Overlay = () => {
     return (
@@ -14,6 +15,7 @@ export const Overlay = () => {
             <ProductDetailPanel />
             <FurnitureDock />
             <AssetsCatalog />
+            <Toast />
         </div>
     );
 };

@@ -21,14 +21,14 @@ export const Furniture = ({ item }: FurnitureProps) => {
 
     const groupRef = useRef<THREE.Group>(null);
 
-    const { handlePointerDown, isLocalDragging, isGroupReady } = useFurnitureDrag(item, groupRef);
+    const { handlePointerDown, isLocalDragging, isGroupReady, isValidPosition } = useFurnitureDrag(item, groupRef);
 
     const [hovered, setHovered] = useState(false);
 
     const isSelected = selectedId === item.id;
     const isRotatable = !['window', 'door'].some(type => item.name.toLowerCase().includes(type));
 
-    const { clone } = useFurnitureHighlight(item, scene, hovered, isSelected, isLocalDragging, groupRef);
+    const { clone } = useFurnitureHighlight(item, scene, hovered, isSelected, isLocalDragging, isValidPosition, groupRef);
 
     useEffect(() => {
         if (scene) {
@@ -128,6 +128,7 @@ export const Furniture = ({ item }: FurnitureProps) => {
                 onPointerDown={handlePointerDown}
                 onPointerOver={handlePointerOver}
                 onPointerOut={handlePointerOut}
+                renderOrder={isLocalDragging ? 1000 : 0}
             >
                 {(item.attachedToWall || ['window', 'door'].some(t => item.name.toLowerCase().includes(t))) && (
                     <mesh

@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { v4 as uuidv4 } from 'uuid';
 import config from '../data/config.json';
 
+
 export type FurnitureItem = {
     id: string;
     path: string;
@@ -13,6 +14,7 @@ export type FurnitureItem = {
     name: string;
     size?: [number, number, number];
     centerOffset?: [number, number, number];
+    type?: string;
 };
 
 type ViewMode = '2D' | '3D';
@@ -20,6 +22,7 @@ type ViewMode = '2D' | '3D';
 type StoreState = {
     furniture: FurnitureItem[];
     selectedId: string | null;
+    draggedItem: Partial<FurnitureItem> | null;
     isDragging: boolean;
     viewMode: ViewMode;
 
@@ -36,6 +39,7 @@ type StoreState = {
     };
     updateFloor: (updates: Partial<StoreState['floor']>) => void;
 
+    setDraggedItem: (item: Partial<FurnitureItem> | null) => void;
     addFurniture: (item: Omit<FurnitureItem, 'id' | 'position' | 'rotation' | 'scale' | 'attachedToWall'> & Partial<Pick<FurnitureItem, 'position' | 'rotation' | 'scale' | 'attachedToWall'>>) => void;
     updateFurniture: (id: string, updates: Partial<FurnitureItem>) => void;
     removeFurniture: (id: string) => void;
@@ -50,6 +54,10 @@ type StoreState = {
 
     setIsDragging: (isDragging: boolean) => void;
     toggleViewMode: () => void;
+
+    toast: { message: string; type: 'success' | 'error' | 'info'; visible: boolean } | null;
+    showToast: (message: string, type: 'success' | 'error' | 'info') => void;
+    hideToast: () => void;
 };
 
 const calculateBounds = (corners: { x: number, z: number }[]) => {
@@ -85,6 +93,7 @@ export const useStore = create<StoreState>((set) => {
     return {
         furniture: initialFurniture,
         selectedId: null,
+        draggedItem: null,
         isDragging: false,
         viewMode: '3D',
 
@@ -97,17 +106,21 @@ export const useStore = create<StoreState>((set) => {
         updateFloor: (updates) =>
             set((state) => ({ floor: { ...state.floor, ...updates } })),
 
+        setDraggedItem: (item) => set({ draggedItem: item }),
+
         addFurniture: (item) =>
             set((state) => {
+
                 const newItem: FurnitureItem = {
                     id: uuidv4(),
-                    position: [0, 0, 0],
-                    rotation: [0, 0, 0],
-                    scale: [1, 1, 1],
-                    attachedToWall: null,
+                    position: item.position || [0, 0, 0],
+                    rotation: item.rotation || [0, 0, 0],
+                    scale: item.scale || [1, 1, 1],
+                    attachedToWall: item.attachedToWall || null,
                     ...item,
-                };
-                return { furniture: [...state.furniture, newItem], selectedId: newItem.id };
+                } as FurnitureItem;
+
+                return { furniture: [...state.furniture, newItem], selectedId: newItem.id, draggedItem: null };
             }),
 
         updateFurniture: (id, updates) =>
@@ -143,11 +156,6 @@ export const useStore = create<StoreState>((set) => {
                     newCorners[index] = { x, z };
                 }
                 const bounds = calculateBounds(newCorners);
-                return {
-                    corners: newCorners,
-                    roomSize: { width: bounds.width, depth: bounds.depth },
-                    roomPosition: { x: bounds.x, z: bounds.z }
-                };
                 return {
                     corners: newCorners,
                     roomSize: { width: bounds.width, depth: bounds.depth },
@@ -219,12 +227,16 @@ export const useStore = create<StoreState>((set) => {
             roomPosition: { x: initialBounds.x, z: initialBounds.z },
             isRoomComplete: true,
             furniture: initialFurniture,
-            selectedId: null
+            selectedId: null,
+            draggedItem: null
         }),
 
         toggleViewMode: () =>
             set((state) => ({
                 viewMode: state.viewMode === '2D' ? '3D' : '2D',
             })),
+        toast: null,
+        showToast: (message, type) => set({ toast: { message, type, visible: true } }),
+        hideToast: () => set((state) => state.toast ? { toast: { ...state.toast, visible: false } } : {}),
     };
 });

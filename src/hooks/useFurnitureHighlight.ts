@@ -9,6 +9,7 @@ export const useFurnitureHighlight = (
     hovered: boolean,
     isSelected: boolean,
     isLocalDragging: boolean,
+    isValidPosition: boolean,
     groupRef: React.RefObject<THREE.Group | null>
 ) => {
     const viewMode = useStore((state) => state.viewMode);
@@ -61,7 +62,13 @@ export const useFurnitureHighlight = (
                     mat.side = THREE.DoubleSide;
                 }
 
-                if (hovered || isSelected || isLocalDragging) {
+                if (!isValidPosition && isLocalDragging) {
+                    mat.emissive.setHex(0xff0000);
+                    mat.emissiveIntensity = 0.8;
+                } else if (isLocalDragging && isValidPosition) {
+                    mat.emissive.setHex(0x00ff00);
+                    mat.emissiveIntensity = 0.5;
+                } else if (hovered || isSelected) {
                     mat.emissive.setHex(0xaaaaaa);
                     mat.emissiveIntensity = 0.2;
                 } else {
@@ -75,7 +82,7 @@ export const useFurnitureHighlight = (
                 }
             }
         });
-    }, [clone, item.color, hovered, isSelected, isLocalDragging, item.attachedToWall, item.name, viewMode]);
+    }, [clone, item.color, hovered, isSelected, isLocalDragging, isValidPosition, item.attachedToWall, item.name, viewMode]);
 
     useFrame(({ camera }) => {
         if (!item.attachedToWall || typeof item.attachedToWall !== 'string' || !item.attachedToWall.startsWith('wall-')) return;

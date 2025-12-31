@@ -17,7 +17,7 @@ type Product = {
 const products = productsData as Product[];
 
 export const FurnitureDock = () => {
-    const addFurniture = useStore(state => state.addFurniture);
+    const setDraggedItem = useStore(state => state.setDraggedItem);
     const [activeCategory, setActiveCategory] = useState<string | null>(null);
 
 
@@ -26,21 +26,30 @@ export const FurnitureDock = () => {
         setActiveCategory(category);
     };
 
-    const handleAddProduct = (product: Product) => {
-        const modelPath = product.glb;
+    const getDimensions = (dimStr: string): [number, number, number] => {
+        const parts = dimStr.match(/(\d+)/g);
+        if (!parts) return [1, 1, 1];
+        const nums = parts.map(p => parseInt(p) / 100);
+        if (nums.length === 3) return [nums[0], nums[2], nums[1]];
+        if (nums.length === 2) return [nums[0], 0.5, nums[1]];
+        return [1, 1, 1];
+    };
 
-        let position: [number, number, number] = [0, 0, 0];
-        if (product.category === 'Table') position = [2, 0, 0];
-        if (product.category === 'Bed') position = [-2, 0, 0];
-        if (product.category === 'Cabinet') position = [0, 0, -2];
-        if (product.category === 'Chair') position = [0, 0, 2];
+    const handleDragStart = (e: React.PointerEvent, product: Product) => {
+        e.preventDefault();
+        e.currentTarget.releasePointerCapture(e.pointerId);
 
-        addFurniture({
+        setActiveCategory(null);
+
+        const size = getDimensions(product.dimensions);
+
+        setDraggedItem({
             name: product.category,
-            path: modelPath,
-            position: position,
+            path: product.glb,
+            size: size,
             rotation: [0, 0, 0],
             scale: [1, 1, 1],
+            type: product.category,
             color: '#ffffff'
         });
     };
@@ -51,7 +60,6 @@ export const FurnitureDock = () => {
 
     return (
         <>
-            {/* Product Selector Bar */}
             {activeCategory && (
                 <>
                     <div className="modal-backdrop" onClick={() => setActiveCategory(null)} />
@@ -59,12 +67,12 @@ export const FurnitureDock = () => {
                         {filteredProducts.map((product, index) => (
                             <div
                                 key={index}
-                                onClick={() => handleAddProduct(product)}
+                                onPointerDown={(e) => handleDragStart(e, product)}
                                 style={{
                                     display: 'flex',
                                     flexDirection: 'column',
                                     alignItems: 'center',
-                                    cursor: 'pointer',
+                                    cursor: 'grab',
                                     padding: '8px',
                                     borderRadius: '8px',
                                     background: '#f8f9fa',
@@ -74,7 +82,7 @@ export const FurnitureDock = () => {
                                 onMouseOver={(e) => e.currentTarget.style.background = '#e9ecef'}
                                 onMouseOut={(e) => e.currentTarget.style.background = '#f8f9fa'}
                             >
-                                <img src={product.image} alt={product.description} style={{ width: '50px', height: '50px', objectFit: 'contain', marginBottom: '5px' }} />
+                                <img src={product.image} alt={product.description} draggable={false} style={{ width: '50px', height: '50px', objectFit: 'contain', marginBottom: '5px' }} />
                                 <span style={{ fontSize: '0.8rem', fontWeight: '600', textAlign: 'center' }}>{product.category}</span>
                                 <span style={{ fontSize: '0.75rem', color: '#2ecc71', fontWeight: 'bold' }}>
                                     {new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(product.price)}

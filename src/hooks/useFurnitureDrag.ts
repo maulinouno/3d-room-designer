@@ -2,12 +2,16 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import * as THREE from 'three';
 import { useThree, type ThreeEvent } from '@react-three/fiber';
 import { useStore, type FurnitureItem } from '../store/useStore';
+import { doPolygonsIntersect, isPolygonContained, getRotatedRectPoints } from '../utils/geometry';
 
 export const useFurnitureDrag = (item: FurnitureItem, groupRef: React.RefObject<THREE.Group | null>) => {
     const selectFurniture = useStore((state) => state.selectFurniture);
     const updateFurniture = useStore((state) => state.updateFurniture);
     const setIsDragging = useStore((state) => state.setIsDragging);
+
     const corners = useStore((state) => state.corners);
+    const furniture = useStore((state) => state.furniture);
+    const showToast = useStore((state) => state.showToast);
 
     const { camera, gl, raycaster } = useThree();
 
@@ -15,6 +19,9 @@ export const useFurnitureDrag = (item: FurnitureItem, groupRef: React.RefObject<
     const dragOffset = useRef(new THREE.Vector3());
     const dragPlane = useRef(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0));
     const [isGroupReady, setIsGroupReady] = useState(false);
+    const [isValidPosition, setIsValidPosition] = useState(true);
+    const initialPosRef = useRef<THREE.Vector3 | null>(null);
+    const initialRotRef = useRef<number>(0);
 
     useEffect(() => {
         if (groupRef.current) setIsGroupReady(true);
@@ -51,22 +58,17 @@ export const useFurnitureDrag = (item: FurnitureItem, groupRef: React.RefObject<
             const proj = lenSq === 0 ? 0 : p.clone().sub(p1).dot(lineVec) / lenSq;
 
             const wallLength = Math.sqrt(lenSq);
-            // Default to 1 if size is missing, to be safe. 
-            // In a real app we might want to wait for the model to load, but the logic handles updates when size changes.
             const itemWidth = item.size ? item.size[0] : 1;
             const halfWidth = itemWidth / 2;
 
             let t = proj;
 
-            // If it is a window or door, or attached to a wall, we want to keep it fully inside
             if (wallLength > 0) {
                 const tBuffer = halfWidth / wallLength;
 
-                // If wall is shorter than item, center it
                 if (tBuffer * 2 >= 1) {
                     t = 0.5;
                 } else {
-                    // Clamp t so the item doesn't hang off the edge
                     t = Math.max(tBuffer, Math.min(1 - tBuffer, proj));
                 }
             } else {
@@ -117,6 +119,48 @@ export const useFurnitureDrag = (item: FurnitureItem, groupRef: React.RefObject<
 
     }, [corners, item.name, item.attachedToWall, getCentroid]);
 
+    const checkCollision = useCallback((pos: THREE.Vector3, rot: number) => {
+        const itemSize = {
+            width: item.size ? item.size[0] : 1,
+            depth: item.size ? item.size[2] : 1
+        };
+
+        const itemPoly = getRotatedRectPoints(
+            { x: pos.x, z: pos.z },
+            itemSize,
+            rot
+        );
+
+        for (const other of furniture) {
+            if (other.id === item.id) continue;
+
+            const otherSize = {
+                width: other.size ? other.size[0] : 1,
+                depth: other.size ? other.size[2] : 1
+            };
+            const otherPoly = getRotatedRectPoints(
+                { x: other.position[0], z: other.position[2] },
+                otherSize,
+                other.rotation[1]
+            );
+
+            if (doPolygonsIntersect(itemPoly, otherPoly)) {
+                return { valid: false, reason: 'Collision with furniture' };
+            }
+        }
+
+        const isWindowOrDoor = ['window', 'door'].some(type => item.name.toLowerCase().includes(type));
+
+        if (!item.attachedToWall && !isWindowOrDoor) {
+            const roomPoly = corners.map(c => ({ x: c.x, z: c.z }));
+            if (!isPolygonContained(itemPoly, roomPoly)) {
+                return { valid: false, reason: 'Room boundaries' };
+            }
+        }
+
+        return { valid: true };
+    }, [furniture, item.id, item.size, item.name, item.attachedToWall, corners]);
+
 
     const handlePointerDown = (e: ThreeEvent<PointerEvent>) => {
         e.stopPropagation();
@@ -125,9 +169,12 @@ export const useFurnitureDrag = (item: FurnitureItem, groupRef: React.RefObject<
         selectFurniture(item.id);
         setIsDragging(true);
         setIsLocalDragging(true);
+        setIsValidPosition(true);
 
         const group = groupRef.current;
         if (group) {
+            initialPosRef.current = group.position.clone();
+            initialRotRef.current = group.rotation.y;
             dragPlane.current.setFromNormalAndCoplanarPoint(new THREE.Vector3(0, 1, 0), group.position);
 
             const interactionPoint = new THREE.Vector3();
@@ -167,6 +214,9 @@ export const useFurnitureDrag = (item: FurnitureItem, groupRef: React.RefObject<
                     group.rotation.y = snapped.rot;
                     group.userData.attachedToWall = null;
                 }
+
+                const validCheck = checkCollision(group.position, group.rotation.y);
+                setIsValidPosition(validCheck.valid);
             }
         };
 
@@ -176,12 +226,22 @@ export const useFurnitureDrag = (item: FurnitureItem, groupRef: React.RefObject<
 
             const group = groupRef.current;
             if (group) {
-                const updates: Partial<FurnitureItem> = {
-                    position: [group.position.x, group.position.y, group.position.z],
-                    rotation: [group.rotation.x, group.rotation.y, group.rotation.z],
-                    attachedToWall: group.userData.attachedToWall || item.attachedToWall
-                };
-                updateFurniture(item.id, updates);
+                const validCheck = checkCollision(group.position, group.rotation.y);
+
+                if (validCheck.valid) {
+                    const updates: Partial<FurnitureItem> = {
+                        position: [group.position.x, group.position.y, group.position.z],
+                        rotation: [group.rotation.x, group.rotation.y, group.rotation.z],
+                        attachedToWall: group.userData.attachedToWall || item.attachedToWall
+                    };
+                    updateFurniture(item.id, updates);
+                } else {
+                    if (initialPosRef.current) {
+                        group.position.copy(initialPosRef.current);
+                        group.rotation.y = initialRotRef.current;
+                    }
+                    showToast('Furniture cannot be placed here', 'error');
+                }
             }
         };
 
@@ -192,7 +252,7 @@ export const useFurnitureDrag = (item: FurnitureItem, groupRef: React.RefObject<
             window.removeEventListener('pointermove', handlePointerMove);
             window.removeEventListener('pointerup', handlePointerUp);
         };
-    }, [isLocalDragging, camera, gl, raycaster, item.id, item.attachedToWall, updateFurniture, snapToWalls, setIsDragging, groupRef]);
+    }, [isLocalDragging, camera, gl, raycaster, item.id, item.attachedToWall, updateFurniture, snapToWalls, setIsDragging, groupRef, checkCollision, showToast]);
 
     useEffect(() => {
         if (item.attachedToWall && corners.length > 0) {
@@ -217,6 +277,7 @@ export const useFurnitureDrag = (item: FurnitureItem, groupRef: React.RefObject<
     return {
         handlePointerDown,
         isLocalDragging,
+        isValidPosition,
         isGroupReady: isGroupReady || !!groupRef.current
     };
 };

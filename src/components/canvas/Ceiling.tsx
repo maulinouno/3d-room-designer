@@ -3,8 +3,9 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useStore } from '../../store/useStore';
 import config from '../../data/config.json';
+import { getOffsetCorners } from '../../utils/geometry';
 
-const { ceilingHeight } = config.dimensions;
+const { wallThickness, ceilingHeight } = config.dimensions;
 
 export const Ceiling = () => {
     const corners = useStore((state) => state.corners);
@@ -15,22 +16,27 @@ export const Ceiling = () => {
         const s = new THREE.Shape();
         if (corners.length === 0) return s;
 
-        s.moveTo(corners[0].x, corners[0].z);
-        for (let i = 1; i < corners.length; i++) {
-            s.lineTo(corners[i].x, corners[i].z);
+        const expandedCorners = getOffsetCorners(corners, wallThickness / 2);
+
+        s.moveTo(expandedCorners[0].x, expandedCorners[0].z);
+        for (let i = 1; i < expandedCorners.length; i++) {
+            s.lineTo(expandedCorners[i].x, expandedCorners[i].z);
         }
         s.closePath();
         return s;
-    }, [corners]);
+    }, [corners, wallThickness]);
 
     const geometry = useMemo(() => {
-        return new THREE.ShapeGeometry(shape);
-    }, [shape]);
+        return new THREE.ExtrudeGeometry(shape, {
+            depth: wallThickness,
+            bevelEnabled: false,
+        });
+    }, [shape, wallThickness]);
 
     useFrame(({ camera }) => {
         if (!meshRef.current || !materialRef.current) return;
 
-        if (camera.position.y > ceilingHeight + 0.1) {
+        if (camera.position.y > ceilingHeight + wallThickness + 0.1) {
             materialRef.current.visible = false;
         } else {
             materialRef.current.visible = true;
@@ -42,7 +48,7 @@ export const Ceiling = () => {
             <mesh
                 ref={meshRef}
                 rotation={[Math.PI / 2, 0, 0]}
-                position={[0, 0, 0]}
+                position={[0, wallThickness, 0]}
                 castShadow
                 receiveShadow
                 geometry={geometry}

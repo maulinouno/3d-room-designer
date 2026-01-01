@@ -35,27 +35,69 @@ export const useCornerDrag = (dragPlane: THREE.Plane) => {
                 let snappedX = Math.round(target.x / snap) * snap;
                 let snappedZ = Math.round(target.z / snap) * snap;
 
-                const newLines: { start: [number, number, number], end: [number, number, number] }[] = [];
                 const alignThreshold = 0.2;
 
+                const xAlignments: { x: number, z: number }[] = [];
+                const zAlignments: { x: number, z: number }[] = [];
+
+                const midpoints: { x: number, z: number, isVertical: boolean, isHorizontal: boolean }[] = [];
                 initialCorners.forEach((c, i) => {
-                    if (i === dragIndex) return;
+                    const nextIdx = (i + 1) % initialCorners.length;
+                    // Skip walls connected to the moving corner
+                    if (i === dragIndex || nextIdx === dragIndex) return;
 
-                    if (Math.abs(snappedX - c.x) < alignThreshold) {
-                        snappedX = c.x;
-                        newLines.push({
-                            start: [c.x, 0.1, snappedZ],
-                            end: [c.x, 0.1, c.z]
-                        });
+                    const next = initialCorners[nextIdx];
+                    midpoints.push({
+                        x: (c.x + next.x) / 2,
+                        z: (c.z + next.z) / 2,
+                        isVertical: Math.abs(c.x - next.x) < 0.01,
+                        isHorizontal: Math.abs(c.z - next.z) < 0.01
+                    });
+                });
+
+                // Combine corners and midpoints for alignment candidates
+                // We map corners to have neutral flags (allow all snaps)
+                const alignmentCandidates = [
+                    ...initialCorners.filter((_, i) => i !== dragIndex).map(c => ({ ...c, isVertical: false, isHorizontal: false, isCorner: true })),
+                    ...midpoints.map(m => ({ ...m, isCorner: false }))
+                ];
+
+                alignmentCandidates.forEach((target) => {
+                    // X Alignment
+                    // If target is a midpoint of a VERTICAL wall (same X), aligning X means aligning parallel to the wall.
+                    // User requested to ignore this ("tidak perlu dihitung jika sejajar").
+                    // So we skip if target is a midpoint AND it is vertical.
+                    const skipX = !target.isCorner && target.isVertical;
+
+                    if (!skipX && Math.abs(snappedX - target.x) < alignThreshold) {
+                        snappedX = target.x;
+                        xAlignments.push(target);
                     }
 
-                    if (Math.abs(snappedZ - c.z) < alignThreshold) {
-                        snappedZ = c.z;
-                        newLines.push({
-                            start: [snappedX, 0.1, c.z],
-                            end: [c.x, 0.1, c.z]
-                        });
+                    // Z Alignment
+                    // If target is a midpoint of a HORIZONTAL wall (same Z), aligning Z means aligning parallel to the wall.
+                    const skipZ = !target.isCorner && target.isHorizontal;
+
+                    if (!skipZ && Math.abs(snappedZ - target.z) < alignThreshold) {
+                        snappedZ = target.z;
+                        zAlignments.push(target);
                     }
+                });
+
+                const newLines: { start: [number, number, number], end: [number, number, number] }[] = [];
+
+                xAlignments.forEach(c => {
+                    newLines.push({
+                        start: [c.x, 0.1, snappedZ],
+                        end: [c.x, 0.1, c.z]
+                    });
+                });
+
+                zAlignments.forEach(c => {
+                    newLines.push({
+                        start: [snappedX, 0.1, c.z],
+                        end: [c.x, 0.1, c.z]
+                    });
                 });
 
                 setAlignmentLines(newLines);

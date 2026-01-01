@@ -18,6 +18,7 @@ export const Furniture = ({ item }: FurnitureProps) => {
     const updateFurniture = useStore((state) => state.updateFurniture);
     const removeFurniture = useStore((state) => state.removeFurniture);
     const viewMode = useStore((state) => state.viewMode);
+    const isDragging = useStore((state) => state.isDragging);
 
     const groupRef = useRef<THREE.Group>(null);
 
@@ -63,13 +64,17 @@ export const Furniture = ({ item }: FurnitureProps) => {
     const handlePointerOver = (e: ThreeEvent<PointerEvent>) => {
         e.stopPropagation();
         setHovered(true);
-        document.body.style.cursor = 'move';
+        if (!isDragging) {
+            document.body.style.cursor = 'move';
+        }
     };
 
     const handlePointerOut = (e: ThreeEvent<PointerEvent>) => {
         e.stopPropagation();
         setHovered(false);
-        document.body.style.cursor = 'auto';
+        if (!isDragging) {
+            document.body.style.cursor = 'auto';
+        }
     };
 
     const [localRotation, setLocalRotation] = useState(item.rotation[1]);

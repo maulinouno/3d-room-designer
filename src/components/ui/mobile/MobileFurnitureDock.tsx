@@ -84,8 +84,8 @@ export const MobileFurnitureDock = () => {
                         zIndex: 19,
                         boxShadow: '0 -4px 20px rgba(0,0,0,0.1)',
                         pointerEvents: 'auto',
-                        borderTopLeftRadius: '24px',
-                        borderTopRightRadius: '24px',
+                        borderTopLeftRadius: '16px',
+                        borderTopRightRadius: '16px',
                         animation: 'slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1)'
                     }}>
 
@@ -105,7 +105,7 @@ export const MobileFurnitureDock = () => {
                                     flexDirection: 'column',
                                     alignItems: 'center',
                                     padding: '12px',
-                                    borderRadius: '16px',
+                                    borderRadius: '8px',
                                     background: '#f8f9fa',
                                     minWidth: '28vw',
                                     marginLeft: index === 0 ? '20px' : '0',
@@ -141,7 +141,7 @@ export const MobileFurnitureDock = () => {
                 gap: '8px',
                 background: 'rgba(33, 33, 33, 0.9)',
                 padding: '12px 20px',
-                borderRadius: '50px',
+                borderRadius: '16px',
                 boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3)',
                 backdropFilter: 'blur(10px)',
                 pointerEvents: 'auto',
@@ -158,7 +158,7 @@ export const MobileFurnitureDock = () => {
                             cursor: 'pointer',
                             padding: '8px 16px',
                             minWidth: '56px',
-                            borderRadius: '20px',
+                            borderRadius: '12px',
                             background: activeCategoryId === cat.id ? '#fff' : 'transparent',
                             color: activeCategoryId === cat.id ? '#000' : '#fff',
                             transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)'

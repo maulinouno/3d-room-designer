@@ -18,9 +18,10 @@ const categoryIcons: Record<string, string> = {
 export const AssetsCatalog = () => {
     const [activeCategoryId, setActiveCategoryId] = useState<string | null>(null);
     const setDraggedItem = useStore(state => state.setDraggedItem);
+    const setIsDragging = useStore(state => state.setIsDragging);
     const updateFloor = useStore(state => state.updateFloor);
 
-    
+
     const activeCategory = assets.find((cat: any) => cat.id === activeCategoryId);
 
     const handleDragStart = (e: React.PointerEvent, categoryId: string, item: any) => {
@@ -47,6 +48,8 @@ export const AssetsCatalog = () => {
         } else {
             size = [1, 1, 1];
         }
+
+        setIsDragging(true);
 
         setDraggedItem({
             name: item.name,

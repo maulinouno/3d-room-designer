@@ -18,6 +18,7 @@ export const MobileAssetsCatalog = () => {
     const [isOpen, setIsOpen] = useState(false);
     const [activeCategoryId, setActiveCategoryId] = useState<string | null>(null);
     const setDraggedItem = useStore(state => state.setDraggedItem);
+    const setIsDragging = useStore(state => state.setIsDragging);
     const updateFloor = useStore(state => state.updateFloor);
     const activeDockCategory = useStore(state => state.activeDockCategory);
 
@@ -58,6 +59,8 @@ export const MobileAssetsCatalog = () => {
             scale: [1, 1, 1],
             attachedToWall: null,
         });
+
+        setIsDragging(true);
 
         setIsOpen(false);
     };

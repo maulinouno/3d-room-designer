@@ -34,7 +34,7 @@ export const WallMeasurement = ({ start, end, onUpdate }: WallMeasurementProps) 
     }
 
     return (
-        <Html center position={[0, 0, 0]}>
+        <Html center position={[0, 0, 0]} zIndexRange={[5, 0]}>
             <div
                 onClick={(e) => {
                     e.stopPropagation();

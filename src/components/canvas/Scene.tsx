@@ -1,7 +1,7 @@
 import { Canvas } from '@react-three/fiber';
 import * as THREE from 'three';
 import { OrbitControls, PerspectiveCamera, OrthographicCamera, Environment, ContactShadows } from '@react-three/drei';
-import { Suspense } from 'react';
+import { Suspense, useEffect } from 'react';
 import { Floor } from './Floor';
 import { Walls } from './Walls';
 import { Ceiling } from './Ceiling';
@@ -26,6 +26,14 @@ export const Scene = () => {
     const selectFurniture = useStore((state) => state.selectFurniture);
     const isDragging = useStore((state) => state.isDragging);
     const viewMode = useStore((state) => state.viewMode);
+
+    useEffect(() => {
+        if (isDragging) {
+            document.body.style.cursor = 'grabbing';
+        } else {
+            document.body.style.cursor = 'auto';
+        }
+    }, [isDragging]);
 
     if (!WEBGL_AVAILABLE) {
         return (
@@ -139,6 +147,10 @@ export const Scene = () => {
                     LEFT: viewMode === '2D' ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE,
                     MIDDLE: THREE.MOUSE.DOLLY,
                     RIGHT: viewMode === '2D' ? THREE.MOUSE.ROTATE : THREE.MOUSE.PAN
+                }}
+                touches={{
+                    ONE: viewMode === '2D' ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE,
+                    TWO: THREE.TOUCH.DOLLY_PAN
                 }}
             />
 

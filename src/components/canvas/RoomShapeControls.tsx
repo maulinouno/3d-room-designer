@@ -44,8 +44,8 @@ export const RoomShapeControls = () => {
                         if (dragIndex === null && dragWallIndex === null) document.body.style.cursor = 'auto';
                     }}
                 >
-                    <cylinderGeometry args={[0.05, 0.05, 0.05, 16]} />
-                    <meshBasicMaterial color={dragIndex === i ? "#ffdd00" : "#333333"} depthTest={false} transparent opacity={0.8} />
+                    <cylinderGeometry args={[0.1, 0.1, 0.1, 16]} />
+                    <meshBasicMaterial color={dragIndex === i ? "#ffdd00" : "#ff0000"} depthTest={false} transparent opacity={0.8} />
                 </mesh>
             ))}
 
@@ -69,7 +69,7 @@ export const RoomShapeControls = () => {
                 }
 
                 const len = Math.hypot(nx, nz);
-                const offset = 0.35;
+                const offset = 0.8;
                 const labelX = midX + (nx / len) * offset;
                 const labelZ = midZ + (nz / len) * offset;
 
@@ -106,7 +106,7 @@ export const RoomShapeControls = () => {
                         </mesh>
 
                         <group position={[midX, 0.1, midZ]}>
-                            <Html center zIndexRange={[50, 0]}>
+                            <Html center zIndexRange={[5, 0]}>
                                 <div style={{ position: 'relative' }}>
                                     <div
                                         onClick={(e) => {
@@ -127,7 +127,6 @@ export const RoomShapeControls = () => {
                                             fontSize: '14px',
                                             fontWeight: 'bold',
                                             color: '#555',
-                                            marginBottom: '30px',
                                             cursor: 'pointer',
                                             pointerEvents: 'auto',
                                         }}
@@ -174,7 +173,7 @@ export const RoomShapeControls = () => {
                             opacity={1}
                             transparent
                         />
-                        <Html position={[midX, 0.1, midZ]} center zIndexRange={[50, 0]}>
+                        <Html position={[midX, 0.1, midZ]} center zIndexRange={[5, 0]}>
                             <div style={{
                                 background: 'white',
                                 padding: '2px 4px',

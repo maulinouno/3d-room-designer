@@ -1,10 +1,22 @@
 import { useState } from 'react';
-import './css/FurnitureDock.css';
-import { useStore } from '../../store/useStore';
-import productsData from '../../data/products.json';
+import '../css/FurnitureDock.css';
+import { useStore } from '../../../store/useStore';
+import productsData from '../../../data/products.json';
+import TableIcon from '../../../assets/icons/table.svg';
+import BedIcon from '../../../assets/icons/bed.svg';
+import CabinetIcon from '../../../assets/icons/cabinet.svg';
+import ChairIcon from '../../../assets/icons/chair.svg';
+
+
+const categoryIcons: Record<string, string> = {
+    table: TableIcon,
+    bed: BedIcon,
+    cabinet: CabinetIcon,
+    chair: ChairIcon
+};
 
 type Product = {
-    category: string;
+    category: string; 
     price: number;
     description: string;
     material: string;
@@ -14,17 +26,16 @@ type Product = {
     glb: string;
 };
 
-const products = productsData as Product[];
-
 export const FurnitureDock = () => {
     const setDraggedItem = useStore(state => state.setDraggedItem);
     const setIsDragging = useStore(state => state.setIsDragging);
-    const [activeCategory, setActiveCategory] = useState<string | null>(null);
+    const [activeCategoryId, setActiveCategoryId] = useState<string | null>(null);
 
+    
+    const activeCategory = productsData.find((cat: any) => cat.id === activeCategoryId);
 
-
-    const handleCategoryClick = (category: string) => {
-        setActiveCategory(category);
+    const handleCategoryClick = (categoryId: string) => {
+        setActiveCategoryId(categoryId === activeCategoryId ? null : categoryId);
     };
 
     const getDimensions = (dimStr: string): [number, number, number] => {
@@ -40,7 +51,7 @@ export const FurnitureDock = () => {
         e.preventDefault();
         e.currentTarget.releasePointerCapture(e.pointerId);
 
-        setActiveCategory(null);
+        setActiveCategoryId(null);
 
         setIsDragging(true);
 
@@ -57,17 +68,13 @@ export const FurnitureDock = () => {
         });
     };
 
-    const filteredProducts = activeCategory
-        ? products.filter(p => p.category === activeCategory)
-        : [];
-
     return (
         <>
             {activeCategory && (
                 <>
-                    <div className="modal-backdrop" onClick={() => setActiveCategory(null)} />
+                    <div className="modal-backdrop" onClick={() => setActiveCategoryId(null)} />
                     <div className="product-selector-bar">
-                        {filteredProducts.map((product, index) => (
+                        {activeCategory.items.map((product: Product, index: number) => (
                             <div
                                 key={index}
                                 onPointerDown={(e) => handleDragStart(e, product)}
@@ -97,22 +104,17 @@ export const FurnitureDock = () => {
             )}
 
             <div className="bottom-dock-container">
-                <div className="furniture-grid-item" onClick={() => handleCategoryClick('Table')} title="Tables">
-                    <span style={{ fontSize: '1.5rem' }}>🪑</span>
-                    <span className="label">Table</span>
-                </div>
-                <div className="furniture-grid-item" onClick={() => handleCategoryClick('Bed')} title="Beds">
-                    <span style={{ fontSize: '1.5rem' }}>🛏️</span>
-                    <span className="label">Bed</span>
-                </div>
-                <div className="furniture-grid-item" onClick={() => handleCategoryClick('Cabinet')} title="Cabinets">
-                    <span style={{ fontSize: '1.5rem' }}>🗄️</span>
-                    <span className="label">Cabinet</span>
-                </div>
-                <div className="furniture-grid-item" onClick={() => handleCategoryClick('Chair')} title="Chairs">
-                    <span style={{ fontSize: '1.5rem' }}>🛋️</span>
-                    <span className="label">Chair</span>
-                </div>
+                {productsData.map((cat: any) => (
+                    <div
+                        key={cat.id}
+                        className={`furniture-grid-item ${activeCategoryId === cat.id ? 'active' : ''}`}
+                        onClick={() => handleCategoryClick(cat.id)}
+                        title={cat.label}
+                    >
+                        <img src={categoryIcons[cat.id]} alt={cat.label} style={{ width: '32px', height: '32px' }} />
+                        <span className="label">{cat.label}</span>
+                    </div>
+                ))}
             </div>
         </>
     );

@@ -39,12 +39,12 @@ export const RotationControl = ({ rotation, onRotate, onRotateEnd, radius = 0.5,
         if (!controls) return;
 
         if (isDragging) {
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            
             const originalEnabled = (controls as any).enabled;
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any, react-hooks/immutability
+            
             (controls as any).enabled = false;
             return () => {
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                
                 (controls as any).enabled = originalEnabled;
             };
         }

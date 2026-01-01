@@ -1,162 +1,186 @@
 [
     {
-        "category": "Table",
-        "price": 1500000,
-        "description": "Minimalist wooden table suitable for any room.",
-        "material": "Solid Wood",
-        "dimensions": "120cm x 60cm x 75cm",
-        "image": "/products/tables/table.avif",
-        "link": "#",
-        "glb": "/products/tables/table.glb"
+        "id": "table",
+        "label": "Tables",
+        "items": [
+            {
+                "category": "Table",
+                "price": 1500000,
+                "description": "Minimalist wooden table suitable for any room.",
+                "material": "Solid Wood",
+                "dimensions": "120cm x 60cm x 75cm",
+                "image": "/products/tables/table.avif",
+                "link": "#",
+                "glb": "/products/tables/table.glb"
+            },
+            {
+                "category": "Table",
+                "price": 2800000,
+                "description": "Premium glass table with steel frame.",
+                "material": "Glass & Steel",
+                "dimensions": "150cm x 80cm x 75cm",
+                "image": "/products/tables/table-1.avif",
+                "link": "#",
+                "glb": "/products/tables/table-1.glb"
+            },
+            {
+                "category": "Table",
+                "price": 1200000,
+                "description": "Compact work desk for small spaces.",
+                "material": "Plywood",
+                "dimensions": "100cm x 50cm x 75cm",
+                "image": "/products/tables/table-2.avif",
+                "link": "#",
+                "glb": "/products/tables/table-2.glb"
+            },
+            {
+                "category": "Table",
+                "price": 3500000,
+                "description": "Large dining table for family gatherings.",
+                "material": "Mahogany",
+                "dimensions": "200cm x 100cm x 75cm",
+                "image": "/products/tables/table-3.avif",
+                "link": "#",
+                "glb": "/products/tables/table-3.glb"
+            }
+        ]
     },
     {
-        "category": "Table",
-        "price": 2800000,
-        "description": "Premium glass table with steel frame.",
-        "material": "Glass & Steel",
-        "dimensions": "150cm x 80cm x 75cm",
-        "image": "/products/tables/table-1.avif",
-        "link": "#",
-        "glb": "/products/tables/table-1.glb"
+        "id": "bed",
+        "label": "Beds",
+        "items": [
+            {
+                "category": "Bed",
+                "price": 3200000,
+                "description": "Comfortable queen size bed with soft headboard.",
+                "material": "Fabric & Wood",
+                "dimensions": "200cm x 160cm",
+                "image": "/products/beds/bed.avif",
+                "link": "#",
+                "glb": "/products/beds/bed.glb"
+            },
+            {
+                "category": "Bed",
+                "price": 4500000,
+                "description": "Luxury king size bed for ultimate comfort.",
+                "material": "Leather & Foam",
+                "dimensions": "200cm x 180cm",
+                "image": "/products/beds/bed-1.avif",
+                "link": "#",
+                "glb": "/products/beds/bed-1.glb"
+            },
+            {
+                "category": "Bed",
+                "price": 2500000,
+                "description": "Single bed frame with sturdy construction.",
+                "material": "Solid Pine",
+                "dimensions": "200cm x 100cm",
+                "image": "/products/beds/bed-2.avif",
+                "link": "#",
+                "glb": "/products/beds/bed-2.glb"
+            },
+            {
+                "category": "Bed",
+                "price": 5500000,
+                "description": "Modern platform bed with integrated storage.",
+                "material": "Engineered Wood",
+                "dimensions": "200cm x 160cm",
+                "image": "/products/beds/bed-3.avif",
+                "link": "#",
+                "glb": "/products/beds/bed-3.glb"
+            }
+        ]
     },
     {
-        "category": "Table",
-        "price": 1200000,
-        "description": "Compact work desk for small spaces.",
-        "material": "Plywood",
-        "dimensions": "100cm x 50cm x 75cm",
-        "image": "/products/tables/table-2.avif",
-        "link": "#",
-        "glb": "/products/tables/table-2.glb"
+        "id": "cabinet",
+        "label": "Cabinets",
+        "items": [
+            {
+                "category": "Cabinet",
+                "price": 2100000,
+                "description": "Versatile storage cabinet.",
+                "material": "HDF High Gloss",
+                "dimensions": "80cm x 40cm x 180cm",
+                "image": "/products/cabinets/cabinet.avif",
+                "link": "#",
+                "glb": "/products/cabinets/cabinet.glb"
+            },
+            {
+                "category": "Cabinet",
+                "price": 1800000,
+                "description": "Wooden bookshelf with 5 tiers.",
+                "material": "Oak Veneer",
+                "dimensions": "90cm x 30cm x 180cm",
+                "image": "/products/cabinets/cabinet-1.avif",
+                "link": "#",
+                "glb": "/products/cabinets/cabinet-1.glb"
+            },
+            {
+                "category": "Cabinet",
+                "price": 2900000,
+                "description": "Wardrobe with sliding doors.",
+                "material": "Particle Board",
+                "dimensions": "120cm x 60cm x 200cm",
+                "image": "/products/cabinets/cabinet-2.avif",
+                "link": "#",
+                "glb": "/products/cabinets/cabinet-2.glb"
+            },
+            {
+                "category": "Cabinet",
+                "price": 1500000,
+                "description": "Small bedside cabinet.",
+                "material": "Wood",
+                "dimensions": "40cm x 40cm x 60cm",
+                "image": "/products/cabinets/cabinet-3.avif",
+                "link": "#",
+                "glb": "/products/cabinets/cabinet-3.glb"
+            }
+        ]
     },
     {
-        "category": "Table",
-        "price": 3500000,
-        "description": "Large dining table for family gatherings.",
-        "material": "Mahogany",
-        "dimensions": "200cm x 100cm x 75cm",
-        "image": "/products/tables/table-3.avif",
-        "link": "#",
-        "glb": "/products/tables/table-3.glb"
-    },
-    {
-        "category": "Bed",
-        "price": 3200000,
-        "description": "Comfortable queen size bed with soft headboard.",
-        "material": "Fabric & Wood",
-        "dimensions": "200cm x 160cm",
-        "image": "/products/beds/bed.avif",
-        "link": "#",
-        "glb": "/products/beds/bed.glb"
-    },
-    {
-        "category": "Bed",
-        "price": 4500000,
-        "description": "Luxury king size bed for ultimate comfort.",
-        "material": "Leather & Foam",
-        "dimensions": "200cm x 180cm",
-        "image": "/products/beds/bed-1.avif",
-        "link": "#",
-        "glb": "/products/beds/bed-1.glb"
-    },
-    {
-        "category": "Bed",
-        "price": 2500000,
-        "description": "Single bed frame with sturdy construction.",
-        "material": "Solid Pine",
-        "dimensions": "200cm x 100cm",
-        "image": "/products/beds/bed-2.avif",
-        "link": "#",
-        "glb": "/products/beds/bed-2.glb"
-    },
-    {
-        "category": "Bed",
-        "price": 5500000,
-        "description": "Modern platform bed with integrated storage.",
-        "material": "Engineered Wood",
-        "dimensions": "200cm x 160cm",
-        "image": "/products/beds/bed-3.avif",
-        "link": "#",
-        "glb": "/products/beds/bed-3.glb"
-    },
-    {
-        "category": "Cabinet",
-        "price": 2100000,
-        "description": "Versatile storage cabinet.",
-        "material": "HDF High Gloss",
-        "dimensions": "80cm x 40cm x 180cm",
-        "image": "/products/cabinets/cabinet.avif",
-        "link": "#",
-        "glb": "/products/cabinets/cabinet.glb"
-    },
-    {
-        "category": "Cabinet",
-        "price": 1800000,
-        "description": "Wooden bookshelf with 5 tiers.",
-        "material": "Oak Veneer",
-        "dimensions": "90cm x 30cm x 180cm",
-        "image": "/products/cabinets/cabinet-1.avif",
-        "link": "#",
-        "glb": "/products/cabinets/cabinet-1.glb"
-    },
-    {
-        "category": "Cabinet",
-        "price": 2900000,
-        "description": "Wardrobe with sliding doors.",
-        "material": "Particle Board",
-        "dimensions": "120cm x 60cm x 200cm",
-        "image": "/products/cabinets/cabinet-2.avif",
-        "link": "#",
-        "glb": "/products/cabinets/cabinet-2.glb"
-    },
-    {
-        "category": "Cabinet",
-        "price": 1500000,
-        "description": "Small bedside cabinet.",
-        "material": "Wood",
-        "dimensions": "40cm x 40cm x 60cm",
-        "image": "/products/cabinets/cabinet-3.avif",
-        "link": "#",
-        "glb": "/products/cabinets/cabinet-3.glb"
-    },
-    {
-        "category": "Chair",
-        "price": 750000,
-        "description": "Ergonomic office chair.",
-        "material": "Mesh & Plastic",
-        "dimensions": "60cm x 60cm x 110cm",
-        "image": "/products/chairs/chair.avif",
-        "link": "#",
-        "glb": "/products/chairs/chair.glb"
-    },
-    {
-        "category": "Chair",
-        "price": 450000,
-        "description": "Simple dining chair.",
-        "material": "Wood",
-        "dimensions": "45cm x 45cm x 90cm",
-        "image": "/products/chairs/chair-1.avif",
-        "link": "#",
-        "glb": "/products/chairs/chair-1.glb"
-    },
-    {
-        "category": "Chair",
-        "price": 1200000,
-        "description": "Lounge chair with armrests.",
-        "material": "Fabric & Wood",
-        "dimensions": "70cm x 75cm x 80cm",
-        "image": "/products/chairs/chair-2.avif",
-        "link": "#",
-        "glb": "/products/chairs/chair-2.glb"
-    },
-    {
-        "category": "Chair",
-        "price": 350000,
-        "description": "Stackable plastic chair.",
-        "material": "Polypropylene",
-        "dimensions": "40cm x 45cm x 85cm",
-        "image": "/products/chairs/chair-3.avif",
-        "link": "#",
-        "glb": "/products/chairs/chair-3.glb"
+        "id": "chair",
+        "label": "Chairs",
+        "items": [
+            {
+                "category": "Chair",
+                "price": 750000,
+                "description": "Ergonomic office chair.",
+                "material": "Mesh & Plastic",
+                "dimensions": "60cm x 60cm x 110cm",
+                "image": "/products/chairs/chair.avif",
+                "link": "#",
+                "glb": "/products/chairs/chair.glb"
+            },
+            {
+                "category": "Chair",
+                "price": 450000,
+                "description": "Simple dining chair.",
+                "material": "Wood",
+                "dimensions": "45cm x 45cm x 90cm",
+                "image": "/products/chairs/chair-1.avif",
+                "link": "#",
+                "glb": "/products/chairs/chair-1.glb"
+            },
+            {
+                "category": "Chair",
+                "price": 1200000,
+                "description": "Lounge chair with armrests.",
+                "material": "Fabric & Wood",
+                "dimensions": "70cm x 75cm x 80cm",
+                "image": "/products/chairs/chair-2.avif",
+                "link": "#",
+                "glb": "/products/chairs/chair-2.glb"
+            },
+            {
+                "category": "Chair",
+                "price": 350000,
+                "description": "Stackable plastic chair.",
+                "material": "Polypropylene",
+                "dimensions": "40cm x 45cm x 85cm",
+                "image": "/products/chairs/chair-3.avif",
+                "link": "#",
+                "glb": "/products/chairs/chair-3.glb"
+            }
+        ]
     }
 ]

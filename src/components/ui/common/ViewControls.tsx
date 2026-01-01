@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useStore } from '../../store/useStore';
+import { useStore } from '../../../store/useStore';
 
 export const ViewControls = () => {
     const viewMode = useStore(state => state.viewMode);

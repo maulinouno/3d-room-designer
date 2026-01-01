@@ -10,13 +10,13 @@ const GhostFurniture = ({ item, position, rotation, valid, onSizeCalculated }: a
     const gltf = useGLTF(item.path) as any;
     const scene = gltf.scene;
 
-    // Memoize the clone so we don't recreate it every frame
+    
     const clonedScene = useMemo(() => scene.clone(true), [scene]);
     const [calculated, setCalculated] = useState(false);
 
     useEffect(() => {
-        // Calculate size from the ORIGINAL scene to be safe/consistent, 
-        // or the clone. Using clone is fine too.
+        
+        
         if (clonedScene && !calculated) {
             const box = new THREE.Box3().setFromObject(clonedScene);
             const size = new THREE.Vector3();
@@ -36,23 +36,23 @@ const GhostFurniture = ({ item, position, rotation, valid, onSizeCalculated }: a
 
         clonedScene.traverse((child: any) => {
             if (child.isMesh) {
-                // Ensure we are working with a cloned material
+                
                 if (!child.userData.materialCloned) {
                     child.material = child.material.clone();
                     child.userData.materialCloned = true;
-                    // Force update for new material flags
+                    
                     child.material.needsUpdate = true;
                 }
 
                 const mat = child.material as THREE.MeshStandardMaterial;
 
-                // Emissive Highlight
+                
                 if (mat.emissive) {
-                    mat.emissive.setHex(valid ? 0x00ff00 : 0xff0000); // Green : Red
+                    mat.emissive.setHex(valid ? 0x00ff00 : 0xff0000); 
                     mat.emissiveIntensity = valid ? 0.5 : 0.8;
                 }
 
-                // X-ray effect
+                
                 if (mat.depthTest !== false) {
                     mat.depthTest = false;
                     mat.needsUpdate = true;
@@ -67,7 +67,7 @@ const GhostFurniture = ({ item, position, rotation, valid, onSizeCalculated }: a
                 }
                 if (mat.opacity !== 0.8) {
                     mat.opacity = 0.8;
-                    // Opacity usually doesn't need needsUpdate but transparency mode does
+                    
                 }
             }
         });

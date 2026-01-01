@@ -1,5 +1,5 @@
-import { useStore } from '../../store/useStore';
-import productsData from '../../data/products.json';
+import { useStore } from '../../../store/useStore';
+import productsData from '../../../data/products.json';
 
 type Product = {
     category: string;
@@ -11,7 +11,7 @@ type Product = {
     link: string;
 };
 
-const products = productsData as Product[];
+const products = (productsData as any[]).flatMap(cat => cat.items) as Product[];
 
 export const ProductDetailPanel = () => {
     const selectedId = useStore(state => state.selectedId);

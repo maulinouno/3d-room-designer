@@ -80,7 +80,7 @@ export const CameraAdjuster = () => {
                 const minCanvasDim = Math.min(size.width, size.height);
                 const newZoom = minCanvasDim / (maxDim * padding);
 
-                // eslint-disable-next-line react-hooks/immutability
+                
                 camera.zoom = newZoom;
                 camera.updateProjectionMatrix();
             }

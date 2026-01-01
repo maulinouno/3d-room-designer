@@ -1,5 +1,5 @@
-import { useStore, type FurnitureItem } from '../../store/useStore';
-import productsData from '../../data/products.json';
+import { useStore, type FurnitureItem } from '../../../store/useStore';
+import productsData from '../../../data/products.json';
 import { useMemo, useState } from 'react';
 
 type Product = {
@@ -12,7 +12,7 @@ type Product = {
     link: string;
 };
 
-const products = productsData as Product[];
+const products = (productsData as any[]).flatMap(cat => cat.items) as Product[];
 
 export const PriceSummary = () => {
     const furniture = useStore(state => state.furniture);

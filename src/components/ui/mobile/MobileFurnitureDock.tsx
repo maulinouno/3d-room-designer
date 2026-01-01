@@ -14,6 +14,8 @@ const categoryIcons: Record<string, string> = {
 };
 
 type Product = {
+    id: string;
+    name: string;
     category: string;
     price: number;
     description: string;
@@ -48,7 +50,8 @@ export const MobileFurnitureDock = () => {
         const size = getDimensions(product.dimensions);
 
         setDraggedItem({
-            name: product.category,
+            name: product.name,
+            productId: product.id,
             path: product.glb,
             size: size,
             rotation: [0, 0, 0],

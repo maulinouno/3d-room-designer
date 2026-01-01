@@ -16,6 +16,8 @@ const categoryIcons: Record<string, string> = {
 };
 
 type Product = {
+    id: string;
+    name: string;
     category: string;
     price: number;
     description: string;
@@ -58,7 +60,8 @@ export const FurnitureDock = () => {
         const size = getDimensions(product.dimensions);
 
         setDraggedItem({
-            name: product.category,
+            name: product.name,
+            productId: product.id,
             path: product.glb,
             size: size,
             rotation: [0, 0, 0],
@@ -93,7 +96,7 @@ export const FurnitureDock = () => {
                                 onMouseOut={(e) => e.currentTarget.style.background = '#f8f9fa'}
                             >
                                 <img src={product.image} alt={product.description} draggable={false} style={{ width: '50px', height: '50px', objectFit: 'contain', marginBottom: '5px' }} />
-                                <span style={{ fontSize: '0.8rem', fontWeight: '600', textAlign: 'center' }}>{product.category}</span>
+                                <span style={{ fontSize: '0.8rem', fontWeight: '600', textAlign: 'center' }}>{product.name}</span>
                                 <span style={{ fontSize: '0.75rem', color: '#333', fontWeight: 'bold' }}>
                                     {new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(product.price)}
                                 </span>

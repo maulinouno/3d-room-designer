@@ -12,6 +12,7 @@ export type FurnitureItem = {
     attachedToWall: string | null;
     color?: string;
     name: string;
+    productId?: string;
     size?: [number, number, number];
     centerOffset?: [number, number, number];
     type?: string;
@@ -111,7 +112,7 @@ export const useStore = create<StoreState>((set) => {
 
         setDraggedItem: (item) => set({ draggedItem: item }),
 
-        addFurniture: (item) =>
+        addFurniture: (item: Omit<FurnitureItem, 'id' | 'position' | 'rotation' | 'scale' | 'attachedToWall'> & Partial<Pick<FurnitureItem, 'position' | 'rotation' | 'scale' | 'attachedToWall'>>) =>
             set((state) => {
 
                 const newItem: FurnitureItem = {
@@ -120,8 +121,13 @@ export const useStore = create<StoreState>((set) => {
                     rotation: item.rotation || [0, 0, 0],
                     scale: item.scale || [1, 1, 1],
                     attachedToWall: item.attachedToWall || null,
-                    ...item,
-                } as FurnitureItem;
+                    productId: item.productId,
+                    name: item.name,
+                    path: item.path,
+                    size: item.size,
+                    color: item.color,
+                    type: item.type
+                };
 
                 return { furniture: [...state.furniture, newItem], selectedId: newItem.id, draggedItem: null };
             }),

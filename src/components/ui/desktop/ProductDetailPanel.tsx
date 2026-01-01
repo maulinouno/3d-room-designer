@@ -2,6 +2,8 @@ import { useStore } from '../../../store/useStore';
 import productsData from '../../../data/products.json';
 
 type Product = {
+    id: string;
+    name: string;
     category: string;
     price: number;
     description: string;
@@ -9,6 +11,7 @@ type Product = {
     dimensions: string;
     image: string;
     link: string;
+    glb: string;
 };
 
 const products = (productsData as any[]).flatMap(cat => cat.items) as Product[];
@@ -20,12 +23,18 @@ export const ProductDetailPanel = () => {
 
     const selectedItem = furniture.find(f => f.id === selectedId);
 
-    const productDetails = selectedItem ? products.find(p => p.category === selectedItem.name) : null;
+    const productDetails = selectedItem
+        ? products.find(p =>
+            p.id === selectedItem.productId ||
+            p.name === selectedItem.name ||
+            p.category === selectedItem.name
+        )
+        : null;
 
     if (!selectedItem || !productDetails) return null;
 
     const formattedPrice = productDetails
-        ? new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(productDetails.price)
+        ? new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(productDetails.price).replace(/\s/g, '')
         : '';
 
     return (
@@ -33,6 +42,7 @@ export const ProductDetailPanel = () => {
             position: 'absolute',
             top: '80px',
             right: '20px',
+            zIndex: 10000000,
             width: '260px',
             background: 'rgba(255, 255, 255, 0.9)',
             padding: '15px',

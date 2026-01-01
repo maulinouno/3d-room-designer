@@ -4,43 +4,51 @@
         "label": "Tables",
         "items": [
             {
+                "id": "table-1",
+                "name": "Minimalist Table",
                 "category": "Table",
                 "price": 1500000,
                 "description": "Minimalist wooden table suitable for any room.",
                 "material": "Solid Wood",
                 "dimensions": "120cm x 60cm x 75cm",
                 "image": "/products/tables/table.avif",
-                "link": "#",
+                "link": "https://www.renos.id/p/creova-living-official/credenza-lemari-hias-meja-tv-japandi-design",
                 "glb": "/products/tables/table.glb"
             },
             {
+                "id": "table-2",
+                "name": "Premium Glass Table",
                 "category": "Table",
                 "price": 2800000,
                 "description": "Premium glass table with steel frame.",
                 "material": "Glass & Steel",
                 "dimensions": "150cm x 80cm x 75cm",
                 "image": "/products/tables/table-1.avif",
-                "link": "#",
+                "link": "https://www.renos.id/p/creova-living-official/credenza-lemari-hias-meja-tv-japandi-design",
                 "glb": "/products/tables/table-1.glb"
             },
             {
+                "id": "table-3",
+                "name": "Compact Work Desk",
                 "category": "Table",
                 "price": 1200000,
                 "description": "Compact work desk for small spaces.",
                 "material": "Plywood",
                 "dimensions": "100cm x 50cm x 75cm",
                 "image": "/products/tables/table-2.avif",
-                "link": "#",
+                "link": "https://www.renos.id/p/creova-living-official/credenza-lemari-hias-meja-tv-japandi-design",
                 "glb": "/products/tables/table-2.glb"
             },
             {
+                "id": "table-4",
+                "name": "Large Dining Table",
                 "category": "Table",
                 "price": 3500000,
                 "description": "Large dining table for family gatherings.",
                 "material": "Mahogany",
                 "dimensions": "200cm x 100cm x 75cm",
                 "image": "/products/tables/table-3.avif",
-                "link": "#",
+                "link": "https://www.renos.id/p/creova-living-official/credenza-lemari-hias-meja-tv-japandi-design",
                 "glb": "/products/tables/table-3.glb"
             }
         ]
@@ -50,43 +58,51 @@
         "label": "Beds",
         "items": [
             {
+                "id": "bed-1",
+                "name": "Queen Size Bed",
                 "category": "Bed",
                 "price": 3200000,
                 "description": "Comfortable queen size bed with soft headboard.",
                 "material": "Fabric & Wood",
                 "dimensions": "200cm x 160cm",
                 "image": "/products/beds/bed.avif",
-                "link": "#",
+                "link": "https://www.renos.id/p/the-luxe-official/kasur-spring-bed-3in1-stargazer-120x200-super-single",
                 "glb": "/products/beds/bed.glb"
             },
             {
+                "id": "bed-2",
+                "name": "Luxury King Bed",
                 "category": "Bed",
                 "price": 4500000,
                 "description": "Luxury king size bed for ultimate comfort.",
                 "material": "Leather & Foam",
                 "dimensions": "200cm x 180cm",
                 "image": "/products/beds/bed-1.avif",
-                "link": "#",
+                "link": "https://www.renos.id/p/the-luxe-official/kasur-spring-bed-3in1-stargazer-120x200-super-single",
                 "glb": "/products/beds/bed-1.glb"
             },
             {
+                "id": "bed-3",
+                "name": "Single Pine Bed",
                 "category": "Bed",
                 "price": 2500000,
                 "description": "Single bed frame with sturdy construction.",
                 "material": "Solid Pine",
                 "dimensions": "200cm x 100cm",
                 "image": "/products/beds/bed-2.avif",
-                "link": "#",
+                "link": "https://www.renos.id/p/the-luxe-official/kasur-spring-bed-3in1-stargazer-120x200-super-single",
                 "glb": "/products/beds/bed-2.glb"
             },
             {
+                "id": "bed-4",
+                "name": "Modern Platform Bed",
                 "category": "Bed",
                 "price": 5500000,
                 "description": "Modern platform bed with integrated storage.",
                 "material": "Engineered Wood",
                 "dimensions": "200cm x 160cm",
                 "image": "/products/beds/bed-3.avif",
-                "link": "#",
+                "link": "https://www.renos.id/p/the-luxe-official/kasur-spring-bed-3in1-stargazer-120x200-super-single",
                 "glb": "/products/beds/bed-3.glb"
             }
         ]
@@ -96,43 +112,51 @@
         "label": "Cabinets",
         "items": [
             {
+                "id": "cabinet-1",
+                "name": "Storage Cabinet",
                 "category": "Cabinet",
                 "price": 2100000,
                 "description": "Versatile storage cabinet.",
                 "material": "HDF High Gloss",
                 "dimensions": "80cm x 40cm x 180cm",
                 "image": "/products/cabinets/cabinet.avif",
-                "link": "#",
+                "link": "https://www.renos.id/p/graha-living-official/graha-living-lemari-pakaian-plastik-napolly-midicab",
                 "glb": "/products/cabinets/cabinet.glb"
             },
             {
+                "id": "cabinet-2",
+                "name": "Wooden Bookshelf",
                 "category": "Cabinet",
                 "price": 1800000,
                 "description": "Wooden bookshelf with 5 tiers.",
                 "material": "Oak Veneer",
                 "dimensions": "90cm x 30cm x 180cm",
                 "image": "/products/cabinets/cabinet-1.avif",
-                "link": "#",
+                "link": "https://www.renos.id/p/graha-living-official/graha-living-lemari-pakaian-plastik-napolly-midicab",
                 "glb": "/products/cabinets/cabinet-1.glb"
             },
             {
+                "id": "cabinet-3",
+                "name": "Sliding Wardrobe",
                 "category": "Cabinet",
                 "price": 2900000,
                 "description": "Wardrobe with sliding doors.",
                 "material": "Particle Board",
                 "dimensions": "120cm x 60cm x 200cm",
                 "image": "/products/cabinets/cabinet-2.avif",
-                "link": "#",
+                "link": "https://www.renos.id/p/graha-living-official/graha-living-lemari-pakaian-plastik-napolly-midicab",
                 "glb": "/products/cabinets/cabinet-2.glb"
             },
             {
+                "id": "cabinet-4",
+                "name": "Bedside Cabinet",
                 "category": "Cabinet",
                 "price": 1500000,
                 "description": "Small bedside cabinet.",
                 "material": "Wood",
                 "dimensions": "40cm x 40cm x 60cm",
                 "image": "/products/cabinets/cabinet-3.avif",
-                "link": "#",
+                "link": "https://www.renos.id/p/graha-living-official/graha-living-lemari-pakaian-plastik-napolly-midicab",
                 "glb": "/products/cabinets/cabinet-3.glb"
             }
         ]
@@ -142,43 +166,51 @@
         "label": "Chairs",
         "items": [
             {
+                "id": "chair-1",
+                "name": "Office Chair",
                 "category": "Chair",
                 "price": 750000,
                 "description": "Ergonomic office chair.",
                 "material": "Mesh & Plastic",
                 "dimensions": "60cm x 60cm x 110cm",
                 "image": "/products/chairs/chair.avif",
-                "link": "#",
+                "link": "https://www.renos.id/p/lovise-sofa/lovise-sofa-1-seat-mochi-minimalis",
                 "glb": "/products/chairs/chair.glb"
             },
             {
+                "id": "chair-2",
+                "name": "Dining Chair",
                 "category": "Chair",
                 "price": 450000,
                 "description": "Simple dining chair.",
                 "material": "Wood",
                 "dimensions": "45cm x 45cm x 90cm",
                 "image": "/products/chairs/chair-1.avif",
-                "link": "#",
+                "link": "https://www.renos.id/p/lovise-sofa/lovise-sofa-1-seat-mochi-minimalis",
                 "glb": "/products/chairs/chair-1.glb"
             },
             {
+                "id": "chair-3",
+                "name": "Lounge Chair",
                 "category": "Chair",
                 "price": 1200000,
                 "description": "Lounge chair with armrests.",
                 "material": "Fabric & Wood",
                 "dimensions": "70cm x 75cm x 80cm",
                 "image": "/products/chairs/chair-2.avif",
-                "link": "#",
+                "link": "https://www.renos.id/p/lovise-sofa/lovise-sofa-1-seat-mochi-minimalis",
                 "glb": "/products/chairs/chair-2.glb"
             },
             {
+                "id": "chair-4",
+                "name": "Stackable Chair",
                 "category": "Chair",
                 "price": 350000,
                 "description": "Stackable plastic chair.",
                 "material": "Polypropylene",
                 "dimensions": "40cm x 45cm x 85cm",
                 "image": "/products/chairs/chair-3.avif",
-                "link": "#",
+                "link": "https://www.renos.id/p/lovise-sofa/lovise-sofa-1-seat-mochi-minimalis",
                 "glb": "/products/chairs/chair-3.glb"
             }
         ]

@@ -15,7 +15,7 @@ export const FurnitureControls = ({ item, updateFurniture, removeFurniture }: Fu
     };
 
     return (
-        <Html position={[0, item.size ? item.size[1] + 0.5 : 1.5, 0]} center>
+        <Html position={[0, item.size ? item.size[1] + 0.5 : 1.5, 0]} center zIndexRange={[0, 500]}>
             <div
                 className="floating-controls"
                 onPointerDown={stopPropagation}

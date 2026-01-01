@@ -2,6 +2,8 @@ import { useStore } from '../../../store/useStore';
 import productsData from '../../../data/products.json';
 
 type Product = {
+    id: string;
+    name: string;
     category: string;
     price: number;
     description: string;
@@ -9,6 +11,7 @@ type Product = {
     dimensions: string;
     image: string;
     link: string;
+    glb: string;
 };
 
 const products = (productsData as any[]).flatMap(cat => cat.items) as Product[];
@@ -19,11 +22,18 @@ export const MobileProductDetailPanel = () => {
     const furniture = useStore(state => state.furniture);
 
     const selectedItem = furniture.find(f => f.id === selectedId);
-    const productDetails = selectedItem ? products.find(p => p.category === selectedItem.name) : null;
+
+    const productDetails = selectedItem
+        ? products.find(p =>
+            p.id === selectedItem.productId ||
+            p.name === selectedItem.name ||
+            p.category === selectedItem.name
+        )
+        : null;
 
     if (!selectedItem || !productDetails) return null;
 
-    const formattedPrice = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(productDetails.price);
+    const formattedPrice = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(productDetails.price).replace(/\s/g, '');
 
     return (
         <>
@@ -55,7 +65,7 @@ export const MobileProductDetailPanel = () => {
                     </div>
                     <div style={{ flex: 1 }}>
                         <h3 style={{ margin: '0 0 5px 0', fontSize: '1.1rem' }}>{selectedItem.name}</h3>
-                        <div style={{ color: '#2ecc71', fontWeight: 'bold', fontSize: '1.2rem', marginBottom: '5px' }}>{formattedPrice}</div>
+                        <div style={{ color: '#333', fontWeight: 'bold', fontSize: '1.2rem', marginBottom: '5px' }}>{formattedPrice}</div>
                         <div style={{ fontSize: '0.8rem', color: '#666' }}>{productDetails.material} • {productDetails.dimensions}</div>
                     </div>
                 </div>
@@ -72,7 +82,7 @@ export const MobileProductDetailPanel = () => {
                         style={{
                             flex: 1,
                             padding: '12px',
-                            background: '#0984e3',
+                            background: '#333',
                             color: 'white',
                             textAlign: 'center',
                             borderRadius: '10px',

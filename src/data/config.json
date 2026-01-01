@@ -54,7 +54,8 @@
                     1,
                     1
                 ],
-                "attachedToWall": "wall-2"
+                "attachedToWall": "wall-2",
+                "color": "#ffffff"
             },
             {
                 "id": "window-1",
@@ -75,7 +76,8 @@
                     1,
                     1
                 ],
-                "attachedToWall": "wall-0"
+                "attachedToWall": "wall-0",
+                "color": "#ffffff"
             }
         ]
     }

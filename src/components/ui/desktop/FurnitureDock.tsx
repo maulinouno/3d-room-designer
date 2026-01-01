@@ -16,7 +16,7 @@ const categoryIcons: Record<string, string> = {
 };
 
 type Product = {
-    category: string; 
+    category: string;
     price: number;
     description: string;
     material: string;
@@ -31,7 +31,7 @@ export const FurnitureDock = () => {
     const setIsDragging = useStore(state => state.setIsDragging);
     const [activeCategoryId, setActiveCategoryId] = useState<string | null>(null);
 
-    
+
     const activeCategory = productsData.find((cat: any) => cat.id === activeCategoryId);
 
     const handleCategoryClick = (categoryId: string) => {
@@ -94,7 +94,7 @@ export const FurnitureDock = () => {
                             >
                                 <img src={product.image} alt={product.description} draggable={false} style={{ width: '50px', height: '50px', objectFit: 'contain', marginBottom: '5px' }} />
                                 <span style={{ fontSize: '0.8rem', fontWeight: '600', textAlign: 'center' }}>{product.category}</span>
-                                <span style={{ fontSize: '0.75rem', color: '#2ecc71', fontWeight: 'bold' }}>
+                                <span style={{ fontSize: '0.75rem', color: '#333', fontWeight: 'bold' }}>
                                     {new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(product.price)}
                                 </span>
                             </div>

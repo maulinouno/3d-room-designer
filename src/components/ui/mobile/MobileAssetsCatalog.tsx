@@ -77,7 +77,7 @@ export const MobileAssetsCatalog = () => {
                     width: '50px',
                     height: '50px',
                     borderRadius: '50%',
-                    background: '#0984e3',
+                    background: '#333',
                     color: 'white',
                     border: 'none',
                     boxShadow: '0 4px 15px rgba(9, 132, 227, 0.4)',

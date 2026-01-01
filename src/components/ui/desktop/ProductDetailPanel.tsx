@@ -82,7 +82,7 @@ export const ProductDetailPanel = () => {
                         <img src={productDetails.image} alt={selectedItem.name} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
                     </div>
                     <h4 style={{ margin: '0 0 5px 0', fontSize: '1.1rem', color: '#333' }}>{selectedItem.name}</h4>
-                    <p style={{ margin: '0 0 10px 0', fontSize: '1.2rem', fontWeight: 'bold', color: '#2ecc71' }}>
+                    <p style={{ margin: '0 0 10px 0', fontSize: '1.2rem', fontWeight: 'bold', color: '#333' }}>
                         {formattedPrice}
                     </p>
                     <p style={{ fontSize: '0.9rem', color: '#666', marginBottom: '10px', lineHeight: '1.4' }}>

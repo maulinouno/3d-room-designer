@@ -58,6 +58,9 @@ type StoreState = {
     toast: { message: string; type: 'success' | 'error' | 'info'; visible: boolean } | null;
     showToast: (message: string, type: 'success' | 'error' | 'info') => void;
     hideToast: () => void;
+
+    activeDockCategory: string | null;
+    setActiveDockCategory: (id: string | null) => void;
 };
 
 const calculateBounds = (corners: { x: number, z: number }[]) => {
@@ -238,5 +241,8 @@ export const useStore = create<StoreState>((set) => {
         toast: null,
         showToast: (message, type) => set({ toast: { message, type, visible: true } }),
         hideToast: () => set((state) => state.toast ? { toast: { ...state.toast, visible: false } } : {}),
+
+        activeDockCategory: null,
+        setActiveDockCategory: (id) => set({ activeDockCategory: id }),
     };
 });

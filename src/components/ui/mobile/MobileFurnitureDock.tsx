@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useStore } from '../../../store/useStore';
 import productsData from '../../../data/products.json';
 import TableIcon from '../../../assets/icons/table.svg';
@@ -28,9 +27,10 @@ type Product = {
 export const MobileFurnitureDock = () => {
     const setDraggedItem = useStore(state => state.setDraggedItem);
     const setIsDragging = useStore(state => state.setIsDragging);
-    const [activeCategoryId, setActiveCategoryId] = useState<string | null>(null);
+    const activeCategoryId = useStore(state => state.activeDockCategory);
+    const setActiveCategoryId = useStore(state => state.setActiveDockCategory);
 
-    
+
     const activeCategory = productsData.find((cat: any) => cat.id === activeCategoryId);
 
     const getDimensions = (dimStr: string): [number, number, number] => {
@@ -57,13 +57,13 @@ export const MobileFurnitureDock = () => {
             color: '#ffffff'
         });
 
-        
+
         setActiveCategoryId(null);
     };
 
     return (
         <>
-            {}
+            { }
             {activeCategory && (
                 <>
                     <div
@@ -76,35 +76,26 @@ export const MobileFurnitureDock = () => {
                         left: 0,
                         width: '100%',
                         background: 'white',
-                        padding: '20px 20px 110px 20px', 
+                        padding: '20px 0 110px 0',
                         overflowX: 'auto',
                         whiteSpace: 'nowrap',
                         display: 'flex',
                         gap: '12px',
-                        zIndex: 19, 
+                        zIndex: 19,
                         boxShadow: '0 -4px 20px rgba(0,0,0,0.1)',
                         pointerEvents: 'auto',
                         borderTopLeftRadius: '24px',
                         borderTopRightRadius: '24px',
                         animation: 'slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1)'
                     }}>
-                        <div style={{
-                            position: 'absolute',
-                            top: '8px',
-                            left: '50%',
-                            transform: 'translateX(-50%)',
-                            width: '40px',
-                            height: '4px',
-                            borderRadius: '2px',
-                            background: '#e0e0e0'
-                        }} />
+
 
                         {activeCategory.items.map((product: Product, index: number) => (
                             <div
                                 key={index}
                                 onClick={(e) => {
                                     handleDragStart(e, product);
-                                    
+
                                     const target = e.currentTarget;
                                     target.style.transform = 'scale(0.95)';
                                     setTimeout(() => target.style.transform = 'scale(1)', 100);
@@ -116,7 +107,9 @@ export const MobileFurnitureDock = () => {
                                     padding: '12px',
                                     borderRadius: '16px',
                                     background: '#f8f9fa',
-                                    minWidth: '100px',
+                                    minWidth: '28vw',
+                                    marginLeft: index === 0 ? '20px' : '0',
+                                    marginRight: index === activeCategory.items.length - 1 ? '20px' : '0',
                                     flexShrink: 0,
                                     border: '1px solid #eee',
                                     transition: 'transform 0.1s'
@@ -138,7 +131,7 @@ export const MobileFurnitureDock = () => {
                 </>
             )}
 
-            {}
+            { }
             <div style={{
                 position: 'fixed',
                 bottom: '12px',
@@ -146,7 +139,7 @@ export const MobileFurnitureDock = () => {
                 transform: 'translateX(-50%)',
                 display: 'flex',
                 gap: '8px',
-                background: 'rgba(33, 33, 33, 0.9)', 
+                background: 'rgba(33, 33, 33, 0.9)',
                 padding: '12px 20px',
                 borderRadius: '50px',
                 boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3)',

@@ -19,8 +19,9 @@ export const MobileAssetsCatalog = () => {
     const [activeCategoryId, setActiveCategoryId] = useState<string | null>(null);
     const setDraggedItem = useStore(state => state.setDraggedItem);
     const updateFloor = useStore(state => state.updateFloor);
+    const activeDockCategory = useStore(state => state.activeDockCategory);
 
-    
+
     const activeCategory = assets.find((cat: any) => cat.id === activeCategoryId);
 
     const handleItemClick = (categoryId: string, item: any) => {
@@ -29,7 +30,7 @@ export const MobileAssetsCatalog = () => {
                 modelUrl: item.path,
                 type: 'tile'
             });
-            setIsOpen(false); 
+            setIsOpen(false);
             return;
         }
 
@@ -58,22 +59,22 @@ export const MobileAssetsCatalog = () => {
             attachedToWall: null,
         });
 
-        setIsOpen(false); 
+        setIsOpen(false);
     };
 
     return (
         <>
-            {}
+            { }
             <button
                 onClick={() => { setIsOpen(true); setActiveCategoryId(null); }}
                 style={{
                     position: 'fixed',
-                    bottom: '12px', 
-                    left: '24px',
-                    width: '56px',
-                    height: '56px',
+                    bottom: '120px',
+                    left: '20px',
+                    width: '50px',
+                    height: '50px',
                     borderRadius: '50%',
-                    background: '#0984e3', 
+                    background: '#0984e3',
                     color: 'white',
                     border: 'none',
                     boxShadow: '0 4px 15px rgba(9, 132, 227, 0.4)',
@@ -81,9 +82,10 @@ export const MobileAssetsCatalog = () => {
                     alignItems: 'center',
                     justifyContent: 'center',
                     fontSize: '2rem',
-                    pointerEvents: 'auto',
-                    zIndex: 21, 
-                    transition: 'transform 0.2s cubic-bezier(0.4, 0, 0.2, 1)'
+                    zIndex: 21,
+                    transition: 'transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s',
+                    opacity: activeDockCategory ? 0 : 1,
+                    pointerEvents: activeDockCategory ? 'none' : 'auto',
                 }}
                 onPointerDown={(e) => e.currentTarget.style.transform = 'scale(0.9)'}
                 onPointerUp={(e) => e.currentTarget.style.transform = 'scale(1)'}
@@ -91,7 +93,7 @@ export const MobileAssetsCatalog = () => {
                 <span style={{ marginTop: '-4px' }}>+</span>
             </button>
 
-            {}
+            { }
             {isOpen && (
                 <div style={{
                     position: 'fixed',
@@ -136,9 +138,9 @@ export const MobileAssetsCatalog = () => {
                                         whiteSpace: 'nowrap',
                                         flexShrink: 0,
                                         fontSize: '0.9rem',
-                                        fontWeight: '600', 
+                                        fontWeight: '600',
                                         transition: 'all 0.2s',
-                                        height: '36px' 
+                                        height: '36px'
                                     }}
                                 >
                                     <span style={{ display: 'flex', alignItems: 'center' }}>

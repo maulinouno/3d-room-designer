@@ -27,12 +27,12 @@ export const MobileProductDetailPanel = () => {
 
     return (
         <>
-            {}
+            { }
             <div
                 style={{ position: 'fixed', top: 0, left: 0, width: '100%', height: '100%', zIndex: 29 }}
                 onClick={() => selectFurniture(null)}
             />
-            {}
+            { }
             <div style={{
                 position: 'fixed',
                 bottom: 0,
@@ -41,7 +41,7 @@ export const MobileProductDetailPanel = () => {
                 background: 'white',
                 borderTopLeftRadius: '20px',
                 borderTopRightRadius: '20px',
-                padding: '20px',
+                padding: '20px 0',
                 boxShadow: '0 -4px 20px rgba(0,0,0,0.1)',
                 zIndex: 30,
                 pointerEvents: 'auto',
@@ -49,7 +49,7 @@ export const MobileProductDetailPanel = () => {
                 maxHeight: '60vh',
                 overflowY: 'auto'
             }}>
-                <div style={{ display: 'flex', gap: '15px' }}>
+                <div style={{ display: 'flex', gap: '15px', padding: '0 20px' }}>
                     <div style={{ width: '80px', height: '80px', background: '#f5f5f5', borderRadius: '10px', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                         <img src={productDetails.image} alt={selectedItem.name} style={{ maxWidth: '90%', maxHeight: '90%' }} />
                     </div>
@@ -60,11 +60,11 @@ export const MobileProductDetailPanel = () => {
                     </div>
                 </div>
 
-                <div style={{ margin: '15px 0', fontSize: '0.9rem', color: '#444', lineHeight: '1.5' }}>
+                <div style={{ margin: '15px 0', fontSize: '0.9rem', color: '#444', lineHeight: '1.5', padding: '0 20px' }}>
                     {productDetails.description}
                 </div>
 
-                <div style={{ display: 'flex', gap: '10px' }}>
+                <div style={{ display: 'flex', gap: '10px', padding: '0 20px' }}>
                     <a
                         href={productDetails.link}
                         target="_blank"

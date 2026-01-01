@@ -18,6 +18,7 @@ const products = productsData as Product[];
 
 export const FurnitureDock = () => {
     const setDraggedItem = useStore(state => state.setDraggedItem);
+    const setIsDragging = useStore(state => state.setIsDragging);
     const [activeCategory, setActiveCategory] = useState<string | null>(null);
 
 
@@ -40,6 +41,8 @@ export const FurnitureDock = () => {
         e.currentTarget.releasePointerCapture(e.pointerId);
 
         setActiveCategory(null);
+
+        setIsDragging(true);
 
         const size = getDimensions(product.dimensions);
 

@@ -83,6 +83,8 @@ const GhostFurniture = ({ item, position, rotation, valid, onSizeCalculated }: a
 export const FurniturePlacer = () => {
     const draggedItem = useStore(state => state.draggedItem);
     const setDraggedItem = useStore(state => state.setDraggedItem);
+
+    const setIsDragging = useStore(state => state.setIsDragging);
     const addFurniture = useStore(state => state.addFurniture);
     const corners = useStore(state => state.corners);
     const furniture = useStore(state => state.furniture);
@@ -221,14 +223,16 @@ export const FurniturePlacer = () => {
                     attachedToWall: attachedToWall
                 } as any);
                 setDraggedItem(null);
+                setIsDragging(false);
             } else if (draggedItem) {
                 setDraggedItem(null);
+                setIsDragging(false);
             }
         };
 
         window.addEventListener('pointerup', handlePointerUp);
         return () => window.removeEventListener('pointerup', handlePointerUp);
-    }, [draggedItem, currentPos, isValid, currentRot, attachedToWall, addFurniture, setDraggedItem]);
+    }, [draggedItem, currentPos, isValid, currentRot, attachedToWall, addFurniture, setDraggedItem, setIsDragging]);
 
     if (!draggedItem || !currentPos) return null;
 

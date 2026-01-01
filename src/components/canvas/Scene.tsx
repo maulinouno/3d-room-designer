@@ -113,7 +113,9 @@ export const Scene = () => {
                     </Suspense>
                 ))}
 
-                <FurniturePlacer />
+                <Suspense fallback={null}>
+                    <FurniturePlacer />
+                </Suspense>
             </group>
 
             <ContactShadows

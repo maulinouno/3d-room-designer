@@ -71,8 +71,8 @@ export const AssetsCatalog = () => {
         }
         if (categoryId === 'wall') {
             updateWall({
-                type: 'texture',
-                textureUrl: item.image,
+                type: 'model',
+                modelUrl: item.path,
                 scale: 1
             });
         }

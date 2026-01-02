@@ -32,6 +32,11 @@
                 "type": "tile",
                 "modelUrl": "/assets/floors/floor.glb",
                 "scale": 1
+            },
+            "defaultWall": {
+                "type": "model",
+                "modelUrl": "/assets/walls/wall.glb",
+                "scale": 1
             }
         },
         "furniture": [

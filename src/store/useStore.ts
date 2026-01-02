@@ -42,7 +42,8 @@ type StoreState = {
 
     wall: {
         type: string;
-        textureUrl?: string;
+        textureUrl?: string; // Kept for backward compatibility or direct texture loading
+        modelUrl?: string;
         color?: string;
         scale: number;
     };
@@ -118,11 +119,7 @@ export const useStore = create<StoreState>((set) => {
         updateFloor: (updates) =>
             set((state) => ({ floor: { ...state.floor, ...updates } })),
 
-        wall: {
-            type: 'standard',
-            color: '#888888',
-            scale: 1
-        },
+        wall: config.initialState.room.defaultWall,
         updateWall: (updates) =>
             set((state) => ({ wall: { ...state.wall, ...updates } })),
 

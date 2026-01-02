@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useStore } from '../../store/useStore';
 import { Geometry, Base, Subtraction } from '@react-three/csg';
+import { useGLTF } from '@react-three/drei';
 import config from '../../data/config.json';
 
 const { wallThickness, wallHeight } = config.dimensions;
@@ -18,23 +19,60 @@ const Wall = ({ id, position, size, rotation, normal }: {
     const furniture = useStore(state => state.furniture);
     const wallMaterial = useStore(state => state.wall);
 
+    const { scene } = useGLTF(wallMaterial.modelUrl || '/assets/walls/wall.glb');
+
     const texture = useMemo(() => {
+        if (wallMaterial.type === 'model') return null;
         if (!wallMaterial.textureUrl) return null;
         const loader = new THREE.TextureLoader();
         const tex = loader.load(wallMaterial.textureUrl);
         tex.wrapS = THREE.RepeatWrapping;
         tex.wrapT = THREE.RepeatWrapping;
         return tex;
-    }, [wallMaterial.textureUrl]);
+    }, [wallMaterial.textureUrl, wallMaterial.type]);
 
-    useMemo(() => {
+
+    const finalMaterial = useMemo(() => {
+        if (wallMaterial.type === 'model' && wallMaterial.modelUrl) {
+            let mat: THREE.Material | undefined;
+            scene.traverse((child) => {
+                if (!mat && (child as THREE.Mesh).isMesh) {
+                    const mesh = child as THREE.Mesh;
+                    if (Array.isArray(mesh.material)) {
+                        mat = mesh.material[0];
+                    } else {
+                        mat = mesh.material;
+                    }
+                }
+            });
+
+            if (mat) {
+                const clonedMat = mat.clone() as THREE.MeshStandardMaterial;
+                if (clonedMat.map) {
+                    clonedMat.map = clonedMat.map.clone();
+                    clonedMat.map.wrapS = THREE.RepeatWrapping;
+                    clonedMat.map.wrapT = THREE.RepeatWrapping;
+
+                    const repeatX = (size[0] / 2) * (wallMaterial.scale || 1);
+                    const repeatY = (size[1] / 2) * (wallMaterial.scale || 1);
+                    clonedMat.map.repeat.set(repeatX, repeatY);
+
+                    clonedMat.map.needsUpdate = true;
+                }
+                return clonedMat;
+            }
+        }
+
         if (texture) {
             const repeatX = (size[0] / 2) * (wallMaterial.scale || 1);
             const repeatY = (size[1] / 2) * (wallMaterial.scale || 1);
             texture.repeat.set(repeatX, repeatY);
+            return new THREE.MeshStandardMaterial({ map: texture });
         }
-    }, [texture, size, wallMaterial.scale]);
 
+        return new THREE.MeshStandardMaterial({ color: wallMaterial.color || "#888888" });
+
+    }, [scene, wallMaterial, size, texture]);
 
     const attachedItems = useMemo(() => {
         const items = furniture.filter(item =>
@@ -83,11 +121,7 @@ const Wall = ({ id, position, size, rotation, normal }: {
                 <Geometry useGroups>
                     <Base>
                         <boxGeometry args={size} />
-                        {texture ? (
-                            <meshStandardMaterial map={texture} />
-                        ) : (
-                            <meshStandardMaterial color={wallMaterial.color || "#888888"} />
-                        )}
+                        <primitive object={finalMaterial} attach="material" />
                     </Base>
                     {attachedItems.map(item => {
 

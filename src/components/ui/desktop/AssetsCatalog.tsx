@@ -20,12 +20,12 @@ export const AssetsCatalog = () => {
     const setDraggedItem = useStore(state => state.setDraggedItem);
     const setIsDragging = useStore(state => state.setIsDragging);
     const updateFloor = useStore(state => state.updateFloor);
-
+    const updateWall = useStore(state => state.updateWall);
 
     const activeCategory = assets.find((cat: any) => cat.id === activeCategoryId);
 
     const handleDragStart = (e: React.PointerEvent, categoryId: string, item: any) => {
-        if (categoryId === 'floor') {
+        if (categoryId === 'floor' || categoryId === 'wall') {
             return;
         }
 
@@ -67,6 +67,13 @@ export const AssetsCatalog = () => {
             updateFloor({
                 modelUrl: item.path,
                 type: 'tile'
+            });
+        }
+        if (categoryId === 'wall') {
+            updateWall({
+                type: 'texture',
+                textureUrl: item.image,
+                scale: 1
             });
         }
     };

@@ -16,6 +16,25 @@ const Wall = ({ id, position, size, rotation, normal }: {
 }) => {
     const meshRef = useRef<THREE.Mesh>(null);
     const furniture = useStore(state => state.furniture);
+    const wallMaterial = useStore(state => state.wall);
+
+    const texture = useMemo(() => {
+        if (!wallMaterial.textureUrl) return null;
+        const loader = new THREE.TextureLoader();
+        const tex = loader.load(wallMaterial.textureUrl);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        return tex;
+    }, [wallMaterial.textureUrl]);
+
+    useMemo(() => {
+        if (texture) {
+            const repeatX = (size[0] / 2) * (wallMaterial.scale || 1);
+            const repeatY = (size[1] / 2) * (wallMaterial.scale || 1);
+            texture.repeat.set(repeatX, repeatY);
+        }
+    }, [texture, size, wallMaterial.scale]);
+
 
     const attachedItems = useMemo(() => {
         const items = furniture.filter(item =>
@@ -64,9 +83,14 @@ const Wall = ({ id, position, size, rotation, normal }: {
                 <Geometry useGroups>
                     <Base>
                         <boxGeometry args={size} />
-                        <meshStandardMaterial color="#888888" />
+                        {texture ? (
+                            <meshStandardMaterial map={texture} />
+                        ) : (
+                            <meshStandardMaterial color={wallMaterial.color || "#888888"} />
+                        )}
                     </Base>
                     {attachedItems.map(item => {
+
                         const localPos = getLocalPos(item.position);
                         const width = item.size ? item.size[0] * 0.95 : 1;
                         const height = item.size ? item.size[1] * 0.95 : 2;

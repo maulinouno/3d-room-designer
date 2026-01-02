@@ -1,6 +1,6 @@
 import { Canvas } from '@react-three/fiber';
 import * as THREE from 'three';
-import { OrbitControls, PerspectiveCamera, OrthographicCamera, Environment, ContactShadows } from '@react-three/drei';
+import { OrbitControls, PerspectiveCamera, OrthographicCamera, ContactShadows } from '@react-three/drei';
 import { Suspense, useEffect } from 'react';
 import { Floor } from './Floor';
 import { Walls } from './Walls';
@@ -102,8 +102,6 @@ export const Scene = () => {
             )}
 
             <color attach="background" args={['#e5e5e5']} />
-
-            <Environment preset="apartment" blur={0.8} />
 
             <Lighting />
 

@@ -40,6 +40,14 @@ type StoreState = {
     };
     updateFloor: (updates: Partial<StoreState['floor']>) => void;
 
+    wall: {
+        type: string;
+        textureUrl?: string;
+        color?: string;
+        scale: number;
+    };
+    updateWall: (updates: Partial<StoreState['wall']>) => void;
+
     setDraggedItem: (item: Partial<FurnitureItem> | null) => void;
     addFurniture: (item: Omit<FurnitureItem, 'id' | 'position' | 'rotation' | 'scale' | 'attachedToWall'> & Partial<Pick<FurnitureItem, 'position' | 'rotation' | 'scale' | 'attachedToWall'>>) => void;
     updateFurniture: (id: string, updates: Partial<FurnitureItem>) => void;
@@ -109,6 +117,14 @@ export const useStore = create<StoreState>((set) => {
         floor: config.initialState.room.defaultFloor,
         updateFloor: (updates) =>
             set((state) => ({ floor: { ...state.floor, ...updates } })),
+
+        wall: {
+            type: 'standard',
+            color: '#888888',
+            scale: 1
+        },
+        updateWall: (updates) =>
+            set((state) => ({ wall: { ...state.wall, ...updates } })),
 
         setDraggedItem: (item) => set({ draggedItem: item }),
 

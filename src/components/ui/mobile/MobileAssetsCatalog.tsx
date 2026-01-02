@@ -20,6 +20,7 @@ export const MobileAssetsCatalog = () => {
     const setDraggedItem = useStore(state => state.setDraggedItem);
     const setIsDragging = useStore(state => state.setIsDragging);
     const updateFloor = useStore(state => state.updateFloor);
+    const updateWall = useStore(state => state.updateWall);
     const activeDockCategory = useStore(state => state.activeDockCategory);
 
 
@@ -30,6 +31,16 @@ export const MobileAssetsCatalog = () => {
             updateFloor({
                 modelUrl: item.path,
                 type: 'tile'
+            });
+            setIsOpen(false);
+            return;
+        }
+
+        if (categoryId === 'wall') {
+            updateWall({
+                type: 'model',
+                modelUrl: item.path,
+                scale: 1
             });
             setIsOpen(false);
             return;

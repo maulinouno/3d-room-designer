@@ -23,7 +23,7 @@ export const FurnitureControls = ({ item, updateFurniture, removeFurniture }: Fu
                 onClick={stopPropagation}
                 style={{
                     display: 'flex',
-                    gap: '10px',
+                    gap: '8px',
                     pointerEvents: 'auto',
                     userSelect: 'none',
                 }}
@@ -31,8 +31,8 @@ export const FurnitureControls = ({ item, updateFurniture, removeFurniture }: Fu
 
                 <div style={{
                     position: 'relative',
-                    width: '40px',
-                    height: '40px',
+                    width: '30px',
+                    height: '30px',
                     borderRadius: '50%',
                     background: item.color || '#ffffff',
                     border: '2px solid white',
@@ -44,7 +44,7 @@ export const FurnitureControls = ({ item, updateFurniture, removeFurniture }: Fu
                     justifyContent: 'center'
                 }}>
 
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: '#555', filter: 'drop-shadow(0px 1px 1px rgba(255,255,255,0.8))' }}>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: '#555', filter: 'drop-shadow(0px 1px 1px rgba(255,255,255,0.8))' }}>
                         <path d="M19 11l-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11z" />
                         <path d="M5 2l5 5" />
                         <path d="M2 13h15" />
@@ -71,8 +71,8 @@ export const FurnitureControls = ({ item, updateFurniture, removeFurniture }: Fu
                 <button
                     onClick={() => removeFurniture(item.id)}
                     style={{
-                        width: '40px',
-                        height: '40px',
+                        width: '30px',
+                        height: '30px',
                         borderRadius: '50%',
                         background: '#ff4444',
                         border: '2px solid white',
@@ -82,7 +82,7 @@ export const FurnitureControls = ({ item, updateFurniture, removeFurniture }: Fu
                         alignItems: 'center',
                         justifyContent: 'center',
                         color: 'white',
-                        fontSize: '1.2rem',
+                        fontSize: '1.1rem',
                         fontWeight: 'bold',
                         padding: 0
                     }}

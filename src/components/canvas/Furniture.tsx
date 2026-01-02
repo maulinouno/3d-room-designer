@@ -111,13 +111,15 @@ export const Furniture = ({ item }: FurnitureProps) => {
 
     return (
         <>
-            {isSelected && isGroupReady && !isLocalDragging && isRotatable && (
+            {isSelected && isGroupReady && !isLocalDragging && (
                 <group position={[item.position[0], 0.01, item.position[2]]}>
-                    <RotationControl
-                        rotation={localRotation}
-                        onRotate={handleRotate}
-                        onRotateEnd={handleRotateEnd}
-                    />
+                    {isRotatable && (
+                        <RotationControl
+                            rotation={localRotation}
+                            onRotate={handleRotate}
+                            onRotateEnd={handleRotateEnd}
+                        />
+                    )}
                     <FurnitureControls
                         item={item}
                         updateFurniture={updateFurniture}

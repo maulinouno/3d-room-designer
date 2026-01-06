@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { Search, ChevronDown, ChevronRight, PenTool, LayoutGrid, Sofa, Lightbulb, Droplet, Settings } from 'lucide-react';
+import { Search, ChevronDown, ChevronRight, LayoutGrid, Sofa, Lightbulb, Settings } from 'lucide-react';
 import { useStore } from '../../../store/useStore';
 import productsData from '../../../data/products.json';
 import assetsData from '../../../data/assets.json';
@@ -23,9 +23,6 @@ const categoryIcons: Record<string, string> = {
     cabinet: CabinetIcon,
     chair: ChairIcon
 };
-
-// Unified Item Type
-
 
 const allCategories = [
     ...assetsData.map(c => ({ ...c, type: 'asset' })),
@@ -172,13 +169,6 @@ export const LeftSidebar = () => {
             <div className="sidebar-rail">
                 <div className="rail-group top">
                     <NavRailItem
-                        id="design"
-                        icon={PenTool}
-                        label="Design"
-                        isActive={activeTab === 'design' && isDrawerOpen}
-                        onClick={() => handleTabClick('design')}
-                    />
-                    <NavRailItem
                         id="assets"
                         icon={LayoutGrid}
                         label="Asset Catalog"
@@ -199,13 +189,6 @@ export const LeftSidebar = () => {
                         isActive={false}
                         onClick={() => { }}
                     />
-                    <NavRailItem
-                        id="materials"
-                        icon={Droplet}
-                        label="Materials"
-                        isActive={activeTab === 'materials' && isDrawerOpen}
-                        onClick={() => handleTabClick('materials')}
-                    />
                 </div>
 
                 <div className="rail-group bottom">
@@ -224,8 +207,6 @@ export const LeftSidebar = () => {
                     <h2>
                         {activeTab === 'furniture' && 'Furniture Catalog'}
                         {activeTab === 'assets' && 'Asset Catalog'}
-                        {activeTab === 'design' && 'Design Tools'}
-                        {activeTab === 'materials' && 'Materials'}
                     </h2>
                     <div className="search-bar">
                         <Search size={16} className="search-icon" />

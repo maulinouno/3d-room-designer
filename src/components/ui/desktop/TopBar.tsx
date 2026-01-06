@@ -1,4 +1,4 @@
-import { Download, Camera, Image as ImageIcon, ShoppingCart } from 'lucide-react';
+import { Download, Camera, Image as ImageIcon, ShoppingCart, Box } from 'lucide-react';
 import { useStore } from '../../../store/useStore';
 import { useState } from 'react';
 import { ProductSummaryModal } from './ProductSummaryModal';
@@ -35,11 +35,7 @@ export const TopBar = () => {
         <div className="top-bar">
             <div className="logo-section">
                 <div className="logo-icon">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="white" fillOpacity="0.9" />
-                        <path d="M2 17L12 22L22 17" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                        <path d="M2 12L12 17L22 12" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
+                    <Box color="white" strokeWidth={2.5} size={24} />
                 </div>
                 <span className="app-name">RoomDesigner</span>
             </div>
@@ -115,17 +111,19 @@ export const TopBar = () => {
                     gap: 12px;
                     color: var(--text-primary);
                     font-weight: 700;
-                    font-size: 18px;
+                    font-size: 20px;
+                    letter-spacing: -0.5px;
                 }
                 
                 .logo-icon {
-                    width: 32px;
-                    height: 32px;
-                    background: var(--primary);
-                    border-radius: 8px;
+                    width: 40px;
+                    height: 40px;
+                    background: #8B5CF6; /* Vibrant purple from reference */
+                    border-radius: 12px;
                     display: flex;
                     align-items: center;
                     justify-content: center;
+                    box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
                 }
 
                 .actions-section {

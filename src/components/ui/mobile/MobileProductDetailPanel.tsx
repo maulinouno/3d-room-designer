@@ -36,65 +36,164 @@ export const MobileProductDetailPanel = () => {
     const formattedPrice = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(productDetails.price).replace(/\s/g, '');
 
     return (
-        <>
-            { }
+        <div className="detail-sheet">
             <div
-                style={{ position: 'fixed', top: 0, left: 0, width: '100%', height: '100%', zIndex: 29 }}
+                style={{ position: 'fixed', inset: 0, zIndex: -1 }}
                 onClick={() => selectFurniture(null)}
             />
-            { }
-            <div style={{
-                position: 'fixed',
-                bottom: 0,
-                left: 0,
-                width: '100%',
-                background: 'white',
-                borderTopLeftRadius: '20px',
-                borderTopRightRadius: '20px',
-                padding: '20px 0',
-                boxShadow: '0 -4px 20px rgba(0,0,0,0.1)',
-                zIndex: 30,
-                pointerEvents: 'auto',
-                animation: 'slideUp 0.3s ease-out',
-                maxHeight: '60vh',
-                overflowY: 'auto'
-            }}>
-                <div style={{ display: 'flex', gap: '15px', padding: '0 20px' }}>
-                    <div style={{ width: '80px', height: '80px', background: '#f5f5f5', borderRadius: '10px', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                        <img src={productDetails.image} alt={selectedItem.name} style={{ maxWidth: '90%', maxHeight: '90%' }} />
-                    </div>
-                    <div style={{ flex: 1 }}>
-                        <h3 style={{ margin: '0 0 5px 0', fontSize: '1.1rem' }}>{selectedItem.name}</h3>
-                        <div style={{ color: '#333', fontWeight: 'bold', fontSize: '1.2rem', marginBottom: '5px' }}>{formattedPrice}</div>
-                        <div style={{ fontSize: '0.8rem', color: '#666' }}>{productDetails.material} • {productDetails.dimensions}</div>
-                    </div>
-                </div>
 
-                <div style={{ margin: '15px 0', fontSize: '0.9rem', color: '#444', lineHeight: '1.5', padding: '0 20px' }}>
-                    {productDetails.description}
-                </div>
+            <div className="sheet-handle" />
 
-                <div style={{ display: 'flex', gap: '10px', padding: '0 20px' }}>
-                    <a
-                        href={productDetails.link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        style={{
-                            flex: 1,
-                            padding: '12px',
-                            background: '#333',
-                            color: 'white',
-                            textAlign: 'center',
-                            borderRadius: '10px',
-                            textDecoration: 'none',
-                            fontWeight: '600',
-                            fontSize: '0.9rem'
-                        }}
-                    >
-                        View Details
-                    </a>
+            <div className="detail-header">
+                <div className="product-thumb">
+                    <img src={productDetails.image} alt={selectedItem.name} />
+                </div>
+                <div className="product-meta">
+                    <h3>{selectedItem.name}</h3>
+                    <div className="price">{formattedPrice}</div>
+                    <div className="specs">{productDetails.material} • {productDetails.dimensions}</div>
                 </div>
             </div>
-        </>
+
+            <div className="detail-body">
+                <p>{productDetails.description}</p>
+            </div>
+
+            <div className="detail-actions">
+                <a
+                    href={productDetails.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="action-btn"
+                >
+                    View Product
+                </a>
+                <button
+                    className="action-btn delete"
+                    onClick={() => {
+                        useStore.getState().removeFurniture(selectedItem.id);
+                        selectFurniture(null);
+                    }}
+                >
+                    Remove
+                </button>
+            </div>
+
+            <style>{`
+                .detail-sheet {
+                    position: fixed;
+                    bottom: 0;
+                    left: 0;
+                    width: 100%;
+                    background: var(--bg-dark, #1a1a2e);
+                    border-top-left-radius: 20px;
+                    border-top-right-radius: 20px;
+                    padding: 24px 20px 32px 20px; /* Extra bottom padding for safety */
+                    box-shadow: 0 -4px 32px rgba(0,0,0,0.4);
+                    z-index: 60;
+                    color: white;
+                    animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+                    border-top: 1px solid rgba(255,255,255,0.1);
+                    box-sizing: border-box;
+                    max-height: 80vh;
+                    overflow-y: auto;
+                    pointer-events: auto;
+                }
+
+                .sheet-handle {
+                    width: 40px;
+                    height: 4px;
+                    background: rgba(255,255,255,0.2);
+                    border-radius: 2px;
+                    margin: -10px auto 20px auto;
+                }
+
+                .detail-header {
+                    display: flex;
+                    gap: 16px;
+                    margin-bottom: 20px;
+                }
+
+                .product-thumb {
+                    width: 80px;
+                    height: 80px;
+                    background: rgba(255,255,255,0.05);
+                    border-radius: 12px;
+                    border: 1px solid rgba(255,255,255,0.1);
+                    padding: 8px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    flex-shrink: 0;
+                }
+                .product-thumb img {
+                    max-width: 100%;
+                    max-height: 100%;
+                    object-fit: contain;
+                }
+
+                .product-meta {
+                    flex: 1;
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: center;
+                }
+                .product-meta h3 {
+                    margin: 0 0 4px 0;
+                    font-size: 18px;
+                    font-weight: 600;
+                }
+                .product-meta .price {
+                    font-size: 16px;
+                    font-weight: 700;
+                    color: var(--primary, #6c5ce7);
+                    margin-bottom: 4px;
+                }
+                .product-meta .specs {
+                    font-size: 12px;
+                    color: rgba(255,255,255,0.6);
+                }
+
+                .detail-body {
+                    margin-bottom: 24px;
+                    font-size: 14px;
+                    line-height: 1.5;
+                    color: rgba(255,255,255,0.8);
+                }
+
+                .detail-actions {
+                    display: flex;
+                    gap: 12px;
+                }
+                
+                .action-btn {
+                    flex: 1;
+                    padding: 14px;
+                    border-radius: 12px;
+                    font-weight: 600;
+                    text-align: center;
+                    text-decoration: none;
+                    font-size: 14px;
+                    border: none;
+                    cursor: pointer;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                }
+                .action-btn:not(.delete) {
+                    background: var(--primary, #6c5ce7);
+                    color: white;
+                }
+                .action-btn.delete {
+                    background: rgba(255, 82, 82, 0.1);
+                    color: #ff5252;
+                }
+                
+                @keyframes slideUp {
+                    from { transform: translateY(100%); }
+                    to { transform: translateY(0); }
+                }
+            `}</style>
+        </div>
     );
 };

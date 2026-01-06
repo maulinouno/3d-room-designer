@@ -48,7 +48,13 @@ export const CanvasToolbar = () => {
                     </span>
                     <div className="divider" />
                     <span className="footer-info">
-                        {furniture.length} items placed
+                        {furniture.filter(item => {
+                            const id = (item.productId || '').toLowerCase();
+                            const name = (item.name || '').toLowerCase();
+                            if (id.startsWith('door') || id.startsWith('window') || id.startsWith('wall') || id.startsWith('floor')) return false;
+                            if (name.includes('door') || name.includes('window')) return false;
+                            return true;
+                        }).length} items placed
                     </span>
                 </div>
 

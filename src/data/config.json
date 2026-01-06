@@ -43,7 +43,7 @@
             {
                 "id": "door-1",
                 "path": "/assets/doors/single-door.glb",
-                "name": "Door",
+                "name": "Single Door",
                 "position": [
                     0,
                     1.1,
@@ -59,14 +59,14 @@
                     1,
                     1
                 ],
-                "attachedToWall": "wall-2",
                 "color": "#ffffff",
-                "productId": "door-1"
+                "attachedToWall": "wall-2",
+                "productId": "door-single"
             },
             {
                 "id": "window-1",
                 "path": "/assets/windows/single-window.glb",
-                "name": "Window",
+                "name": "Single Window",
                 "position": [
                     0,
                     1.5,
@@ -82,9 +82,9 @@
                     1,
                     1
                 ],
-                "attachedToWall": "wall-0",
                 "color": "#ffffff",
-                "productId": "window-1"
+                "attachedToWall": "wall-0",
+                "productId": "window-single"
             }
         ]
     }

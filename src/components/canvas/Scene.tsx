@@ -103,7 +103,7 @@ export const Scene = () => {
 
             <color attach="background" args={['#e5e5e5']} />
 
-            <Environment preset="apartment" blur={1} />
+            <Environment preset="apartment" blur={0.8} />
 
             <Lighting />
 

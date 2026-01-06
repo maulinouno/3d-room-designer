@@ -71,6 +71,8 @@ type StoreState = {
 
     activeDockCategory: string | null;
     setActiveDockCategory: (id: string | null) => void;
+
+    clearFurniture: () => void;
 };
 
 const calculateBounds = (corners: { x: number, z: number }[]) => {
@@ -263,5 +265,7 @@ export const useStore = create<StoreState>((set) => {
 
         activeDockCategory: null,
         setActiveDockCategory: (id) => set({ activeDockCategory: id }),
+
+        clearFurniture: () => set({ furniture: [], selectedId: null, draggedItem: null }),
     };
 });

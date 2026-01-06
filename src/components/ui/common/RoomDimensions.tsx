@@ -1,11 +1,10 @@
 import { useStore } from '../../../store/useStore';
-import { Camera, Image as ImageIcon, Ruler, ChevronUp } from 'lucide-react';
+import { Camera, Image as ImageIcon, ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 
 export const RoomDimensions = () => {
     const corners = useStore(state => state.corners);
     const furniture = useStore(state => state.furniture);
-    const activeDockCategory = useStore(state => state.activeDockCategory);
     const [isExpanded, setIsExpanded] = useState(false);
 
     const roomArea = Math.abs(corners.reduce((acc, point, i) => {
@@ -29,97 +28,110 @@ export const RoomDimensions = () => {
         }
     };
 
-    const containerStyle: React.CSSProperties = {
-        position: 'absolute',
-        bottom: '120px',
-        right: '32px',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '4px',
-        background: '#ffffff',
-        padding: '8px',
-        borderRadius: '24px',
-        boxShadow: '0 8px 32px rgba(0, 0, 0, 0.12)',
-        pointerEvents: activeDockCategory ? 'none' : 'auto',
-        zIndex: 10,
-        opacity: activeDockCategory ? 0 : 1,
-        transform: activeDockCategory ? 'translateY(10px)' : 'none',
-        transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-        minWidth: '160px',
-    };
-
-    const itemStyle = (interactive: boolean): React.CSSProperties => ({
-        padding: '12px 16px',
-        borderRadius: '16px',
-        display: 'flex',
-        alignItems: 'center',
-        gap: '12px',
-        fontSize: '0.9rem',
-        fontWeight: '600',
-        cursor: interactive ? 'pointer' : 'default',
-        transition: 'all 0.2s ease',
-        color: '#1a1a1a',
-        width: '100%',
-        boxSizing: 'border-box',
-    });
-
-    const optionsContainerStyle: React.CSSProperties = {
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '4px',
-        overflow: 'hidden',
-        maxHeight: isExpanded ? '200px' : '0px',
-        opacity: isExpanded ? 1 : 0,
-        transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-    };
-
     return (
-        <div style={containerStyle}>
-            {/* Expandable Options */}
-            <div style={optionsContainerStyle}>
-                <div
-                    onClick={handleExport3D}
-                    style={itemStyle(true)}
-                    onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#f3f4f6'}
-                    onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
-                >
-                    <Camera size={18} className="text-gray-700" />
-                    <span>Export 3D</span>
+        <div className="room-dimensions-wrapper">
+            {isExpanded && (
+                <div className="export-menu">
+                    <button onClick={handleExport3D} className="menu-item">
+                        <Camera size={14} />
+                        <span>Export 3D</span>
+                    </button>
+                    <button onClick={handleExport} className="menu-item">
+                        <ImageIcon size={14} />
+                        <span>Export 2D</span>
+                    </button>
                 </div>
-
-                <div
-                    onClick={handleExport}
-                    style={itemStyle(true)}
-                    onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#f3f4f6'}
-                    onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
-                >
-                    <ImageIcon size={18} className="text-gray-700" />
-                    <span>Export 2D</span>
-                </div>
-                <div style={{ height: '1px', background: 'rgba(0,0,0,0.06)', margin: '2px 8px' }} />
-            </div>
+            )}
 
             <div
+                className={`dimensions-pill ${isExpanded ? 'active' : ''}`}
                 onClick={() => setIsExpanded(!isExpanded)}
-                style={{
-                    ...itemStyle(true),
-                    backgroundColor: isExpanded ? '#f3f4f6' : '#ffffff',
-                    color: '#4b5563',
-                    justifyContent: 'space-between',
-                }}
             >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                    <Ruler size={16} />
-                    <span>{roomArea.toFixed(2)} m²</span>
+                <div className="content">
+                    <span className="label">Room Area:</span>
+                    <span className="value">{roomArea.toFixed(2)} m²</span>
                 </div>
-                <ChevronUp
-                    size={16}
-                    style={{
-                        transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)',
-                        transition: 'transform 0.3s ease'
-                    }}
-                />
+                <ChevronDown size={14} className={`arrow ${isExpanded ? 'rotated' : ''}`} />
             </div>
+
+            <style>{`
+                .room-dimensions-wrapper {
+                    position: relative;
+                }
+
+                .dimensions-pill {
+                    background: var(--bg-panel);
+                    border: 1px solid var(--border-color);
+                    border-radius: 8px;
+                    padding: 8px 12px;
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                    cursor: pointer;
+                    transition: all 0.2s;
+                }
+                .dimensions-pill:hover {
+                    background: var(--bg-hover);
+                }
+                .dimensions-pill.active {
+                    border-color: var(--primary);
+                }
+
+                .content {
+                    display: flex;
+                    align-items: center;
+                    gap: 6px;
+                    font-size: 13px;
+                }
+                .label {
+                    color: var(--text-secondary);
+                }
+                .value {
+                    color: var(--text-primary);
+                    font-weight: 600;
+                }
+
+                .arrow {
+                    color: var(--text-secondary);
+                    transition: transform 0.2s;
+                }
+                .arrow.rotated {
+                    transform: rotate(180deg);
+                }
+
+                .export-menu {
+                    position: absolute;
+                    top: 100%;
+                    right: 0;
+                    margin-top: 8px;
+                    background: var(--bg-panel);
+                    border: 1px solid var(--border-color);
+                    border-radius: 8px;
+                    padding: 4px;
+                    min-width: 140px;
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+                    display: flex;
+                    flex-direction: column;
+                    gap: 2px;
+                }
+
+                .menu-item {
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                    padding: 8px;
+                    color: var(--text-secondary);
+                    font-size: 13px;
+                    border-radius: 6px;
+                    width: 100%;
+                    text-align: left;
+                }
+                .menu-item:hover {
+                    background: var(--bg-hover);
+                    color: var(--text-primary);
+                }
+            `}</style>
         </div>
     );
 };
+

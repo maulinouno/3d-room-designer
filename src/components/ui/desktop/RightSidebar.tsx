@@ -32,8 +32,6 @@ export const RightSidebar = () => {
     const furniture = useStore(state => state.furniture);
     const isDragging = useStore(state => state.isDragging);
 
-    if (isDragging) return null;
-
     const selectedItem = furniture.find(f => f.id === selectedId);
 
     const productDetails = useMemo(() => {
@@ -44,7 +42,7 @@ export const RightSidebar = () => {
         );
     }, [selectedItem]);
 
-    if (!selectedItem) return null;
+    if (isDragging || !selectedItem) return null;
 
     const handleDelete = () => {
         if (selectedItem) {
@@ -78,13 +76,12 @@ export const RightSidebar = () => {
         updateFurniture(selectedItem.id, { size: newSize });
     };
 
-    // Display values
     const posX = selectedItem.position[0];
-    const posZ = selectedItem.position[2]; // Named Y in UI
+    const posZ = selectedItem.position[2];
 
-    const sizeW = (selectedItem.size?.[0] || 1) * 100; // cm
-    const sizeD = (selectedItem.size?.[2] || 1) * 100; // cm (Depth/Thick)
-    const sizeH = (selectedItem.size?.[1] || 1) * 100; // cm (Height)
+    const sizeW = (selectedItem.size?.[0] || 1) * 100;
+    const sizeD = (selectedItem.size?.[2] || 1) * 100;
+    const sizeH = (selectedItem.size?.[1] || 1) * 100;
 
     const formatPrice = (price?: number) => {
         if (!price) return '';

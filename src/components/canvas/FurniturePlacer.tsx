@@ -7,16 +7,16 @@ import * as THREE from 'three';
 import { validatePlacement } from '../../utils/placement';
 
 const GhostFurniture = ({ item, position, rotation, valid, onSizeCalculated }: any) => {
-    const gltf = useGLTF(item.path) as any;
+    const gltf = useGLTF(item.path, '/draco/') as any;
     const scene = gltf.scene;
 
-    
+
     const clonedScene = useMemo(() => scene.clone(true), [scene]);
     const [calculated, setCalculated] = useState(false);
 
     useEffect(() => {
-        
-        
+
+
         if (clonedScene && !calculated) {
             const box = new THREE.Box3().setFromObject(clonedScene);
             const size = new THREE.Vector3();
@@ -36,23 +36,23 @@ const GhostFurniture = ({ item, position, rotation, valid, onSizeCalculated }: a
 
         clonedScene.traverse((child: any) => {
             if (child.isMesh) {
-                
+
                 if (!child.userData.materialCloned) {
                     child.material = child.material.clone();
                     child.userData.materialCloned = true;
-                    
+
                     child.material.needsUpdate = true;
                 }
 
                 const mat = child.material as THREE.MeshStandardMaterial;
 
-                
+
                 if (mat.emissive) {
-                    mat.emissive.setHex(valid ? 0x00ff00 : 0xff0000); 
+                    mat.emissive.setHex(valid ? 0x00ff00 : 0xff0000);
                     mat.emissiveIntensity = valid ? 0.5 : 0.8;
                 }
 
-                
+
                 if (mat.depthTest !== false) {
                     mat.depthTest = false;
                     mat.needsUpdate = true;
@@ -67,7 +67,7 @@ const GhostFurniture = ({ item, position, rotation, valid, onSizeCalculated }: a
                 }
                 if (mat.opacity !== 0.8) {
                     mat.opacity = 0.8;
-                    
+
                 }
             }
         });
@@ -214,7 +214,10 @@ export const FurniturePlacer = () => {
     });
 
     useEffect(() => {
-        const handlePointerUp = () => {
+        const handlePointerUp = (e: PointerEvent) => {
+            const isCanvas = (e.target as HTMLElement).tagName === 'CANVAS';
+            if (!isCanvas) return;
+
             if (draggedItem && currentPos && isValid) {
                 addFurniture({
                     ...draggedItem,
@@ -222,9 +225,6 @@ export const FurniturePlacer = () => {
                     rotation: currentRot,
                     attachedToWall: attachedToWall
                 } as any);
-                setDraggedItem(null);
-                setIsDragging(false);
-            } else if (draggedItem) {
                 setDraggedItem(null);
                 setIsDragging(false);
             }

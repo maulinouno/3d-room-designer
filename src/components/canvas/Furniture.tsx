@@ -13,7 +13,7 @@ interface FurnitureProps {
 }
 
 export const Furniture = ({ item }: FurnitureProps) => {
-    const { scene } = useGLTF(item.path, true);
+    const { scene } = useGLTF(item.path, '/draco/');
     const selectedId = useStore((state) => state.selectedId);
     const updateFurniture = useStore((state) => state.updateFurniture);
     const removeFurniture = useStore((state) => state.removeFurniture);

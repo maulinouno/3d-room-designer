@@ -20,6 +20,9 @@ export const MobileProductDetailPanel = () => {
     const selectedId = useStore(state => state.selectedId);
     const selectFurniture = useStore(state => state.selectFurniture);
     const furniture = useStore(state => state.furniture);
+    const isDragging = useStore(state => state.isDragging);
+
+    if (isDragging) return null;
 
     const selectedItem = furniture.find(f => f.id === selectedId);
 

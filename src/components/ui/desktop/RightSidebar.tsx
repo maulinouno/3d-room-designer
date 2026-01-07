@@ -30,6 +30,9 @@ export const RightSidebar = () => {
     const removeFurniture = useStore(state => state.removeFurniture);
     const updateFurniture = useStore(state => state.updateFurniture);
     const furniture = useStore(state => state.furniture);
+    const isDragging = useStore(state => state.isDragging);
+
+    if (isDragging) return null;
 
     const selectedItem = furniture.find(f => f.id === selectedId);
 

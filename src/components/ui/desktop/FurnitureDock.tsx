@@ -49,9 +49,8 @@ export const FurnitureDock = () => {
         return [1, 1, 1];
     };
 
-    const handleDragStart = (e: React.PointerEvent, product: Product) => {
+    const handleProductSelect = (e: React.MouseEvent, product: Product) => {
         e.preventDefault();
-        e.currentTarget.releasePointerCapture(e.pointerId);
 
         setActiveCategoryId(null);
 
@@ -80,12 +79,12 @@ export const FurnitureDock = () => {
                         {activeCategory.items.map((product: Product, index: number) => (
                             <div
                                 key={index}
-                                onPointerDown={(e) => handleDragStart(e, product)}
+                                onClick={(e) => handleProductSelect(e, product)}
                                 style={{
                                     display: 'flex',
                                     flexDirection: 'column',
                                     alignItems: 'center',
-                                    cursor: 'grab',
+                                    cursor: 'pointer',
                                     padding: '8px',
                                     borderRadius: '8px',
                                     background: '#f8f9fa',

@@ -98,7 +98,7 @@ export const RotationControl = ({ rotation, onRotate, onRotateEnd, radius = 0.5,
     return (
         <group ref={groupRef} visible={enabled}>
             <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0]}>
-                <ringGeometry args={[radius * 0.7, radius + RING_THICKNESS, 64]} />
+                <ringGeometry args={[radius * 0.9, radius + RING_THICKNESS, 64]} />
                 <meshBasicMaterial color="#000000" opacity={0.6} transparent side={THREE.DoubleSide} />
             </mesh>
 

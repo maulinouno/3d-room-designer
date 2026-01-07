@@ -54,6 +54,40 @@ export const MobileProductDetailPanel = () => {
 
             <div className="detail-body">
                 <p>{productDetails.description}</p>
+                {selectedItem.color !== undefined && (
+                    <div style={{ marginTop: '1rem', paddingTop: '1rem', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                            <span style={{ fontSize: '14px', color: 'rgba(255,255,255,0.8)' }}>Color</span>
+                            <div style={{
+                                width: '32px',
+                                height: '32px',
+                                borderRadius: '50%',
+                                background: selectedItem.color,
+                                border: '2px solid rgba(255,255,255,0.2)',
+                                position: 'relative',
+                                overflow: 'hidden',
+                                cursor: 'pointer'
+                            }}>
+                                <input
+                                    type="color"
+                                    value={selectedItem.color}
+                                    onChange={(e) => {
+                                        useStore.getState().updateFurniture(selectedItem.id, { color: e.target.value });
+                                    }}
+                                    style={{
+                                        position: 'absolute',
+                                        top: '-50%',
+                                        left: '-50%',
+                                        width: '200%',
+                                        height: '200%',
+                                        opacity: 0,
+                                        cursor: 'pointer'
+                                    }}
+                                />
+                            </div>
+                        </div>
+                    </div>
+                )}
             </div>
 
             <div className="detail-actions">
@@ -71,7 +105,12 @@ export const MobileProductDetailPanel = () => {
                         useStore.getState().removeFurniture(selectedItem.id);
                         selectFurniture(null);
                     }}
+                    style={{ gap: '8px' }}
                 >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                    </svg>
                     Remove
                 </button>
             </div>

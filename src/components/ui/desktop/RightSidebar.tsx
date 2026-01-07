@@ -118,14 +118,52 @@ export const RightSidebar = () => {
                             </a>
                         )}
 
+                        {selectedItem.color !== undefined && (
+                            <div className="color-row" style={{ marginBottom: '12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                                <span style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>Color</span>
+                                <div style={{
+                                    width: '24px',
+                                    height: '24px',
+                                    borderRadius: '50%',
+                                    background: selectedItem.color,
+                                    border: '1px solid var(--border-color)',
+                                    position: 'relative',
+                                    overflow: 'hidden',
+                                    cursor: 'pointer'
+                                }}>
+                                    <input
+                                        type="color"
+                                        value={selectedItem.color}
+                                        onChange={(e) => updateFurniture(selectedItem.id, { color: e.target.value })}
+                                        style={{
+                                            position: 'absolute',
+                                            top: '-50%',
+                                            left: '-50%',
+                                            width: '200%',
+                                            height: '200%',
+                                            opacity: 0,
+                                            cursor: 'pointer'
+                                        }}
+                                    />
+                                </div>
+                            </div>
+                        )}
+
                         <div className="price-row">
                             {productDetails?.price ? (
                                 <span className="price">{formatPrice(productDetails.price)}</span>
                             ) : (
                                 <span className="price text-muted">-</span>
                             )}
-                            <button className="delete-btn" onClick={handleDelete}>
-                                <Trash2 size={16} />
+                            <button
+                                className="delete-btn"
+                                onClick={handleDelete}
+                                style={{
+                                    background: 'rgba(255, 68, 68, 0.1)',
+                                    color: '#ff4444'
+                                }}
+                            >
+                                <Trash2 size={18} />
                             </button>
                         </div>
                     </div>
@@ -216,9 +254,12 @@ export const RightSidebar = () => {
                 .sidebar-header {
                     padding: 20px;
                     display: flex;
+                    flex-direction: row;
                     justify-content: space-between;
                     align-items: center;
                     border-bottom: 1px solid var(--border-color);
+                    width: 100%;
+                    box-sizing: border-box;
                 }
                 .sidebar-header h3 {
                     margin: 0;

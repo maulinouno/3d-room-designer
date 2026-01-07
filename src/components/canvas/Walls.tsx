@@ -98,6 +98,12 @@ const Wall = ({ id, position, size, rotation, normal }: {
         const toCamera = new THREE.Vector3().subVectors(camera.position, wallPos);
         const wallNormal = new THREE.Vector3(...normal);
 
+        if (meshRef.current.parent?.parent) {
+            const worldQuat = new THREE.Quaternion();
+            meshRef.current.parent.parent.getWorldQuaternion(worldQuat);
+            wallNormal.applyQuaternion(worldQuat);
+        }
+
         const shouldHide = toCamera.dot(wallNormal) < 0;
 
         meshRef.current.visible = !shouldHide;
@@ -154,8 +160,11 @@ export const Walls = () => {
     const { segments } = useMemo(() => {
         if (corners.length < 3) return { segments: [] };
 
-        const sum = corners.reduce((acc: THREE.Vector3, c) => acc.add(new THREE.Vector3(c.x, 0, c.z)), new THREE.Vector3());
-        const center = sum.clone().divideScalar(corners.length);
+        const signedArea = corners.reduce((acc, p, i) => {
+            const next = corners[(i + 1) % corners.length];
+            return acc + (p.x * next.z - next.x * p.z);
+        }, 0);
+        const isCCW = signedArea > 0;
 
         const segs = corners.map((start, i) => {
             const end = corners[(i + 1) % corners.length];
@@ -169,29 +178,24 @@ export const Walls = () => {
 
             const rotationY = -Math.atan2(dz, dx);
 
+            let nx = -dz;
+            let nz = dx;
 
-            const nx = Math.sin(rotationY);
-            const nz = Math.cos(rotationY);
-
-            const dirToCenterX = center.x - midX;
-            const dirToCenterZ = center.z - midZ;
-
-            let finalNx = nx;
-            let finalNz = nz;
-
-            const dotToCenter = finalNx * dirToCenterX + finalNz * dirToCenterZ;
-
-            if (dotToCenter < 0) {
-                finalNx = -finalNx;
-                finalNz = -finalNz;
+            if (!isCCW) {
+                nx = -nx;
+                nz = -nz;
             }
+
+            const len = Math.sqrt(nx * nx + nz * nz);
+            nx /= len;
+            nz /= len;
 
             return {
                 id: `wall-${i}`,
                 position: [midX, wallHeight / 2, midZ] as [number, number, number],
                 size: [length + wallThickness, wallHeight, wallThickness] as [number, number, number],
                 rotation: [0, rotationY, 0] as [number, number, number],
-                normal: [finalNx, 0, finalNz] as [number, number, number],
+                normal: [nx, 0, nz] as [number, number, number],
                 key: `wall-${i}-csg`
             };
         });

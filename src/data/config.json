@@ -6,7 +6,7 @@
     },
     "rotationControl": {
         "ringThickness": 0.04,
-        "knobSize": 0.04
+        "knobSize": 0.1
     },
     "initialState": {
         "room": {

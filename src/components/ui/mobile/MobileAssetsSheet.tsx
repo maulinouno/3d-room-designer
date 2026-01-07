@@ -70,6 +70,7 @@ export const MobileAssetsSheet = ({ isOpen, onClose }: MobileAssetsSheetProps) =
             rotation: [0, 0, 0],
             scale: [1, 1, 1],
             attachedToWall: null,
+            color: '#ffffff',
         });
 
         setIsDragging(true);

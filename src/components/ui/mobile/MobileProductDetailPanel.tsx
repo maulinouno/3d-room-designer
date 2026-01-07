@@ -1,5 +1,6 @@
 import { useStore } from '../../../store/useStore';
 import productsData from '../../../data/products.json';
+import assetsData from '../../../data/assets.json';
 
 type Product = {
     id: string;
@@ -14,7 +15,20 @@ type Product = {
     glb: string;
 };
 
+type Asset = {
+    id: string;
+    name: string;
+    path: string;
+    image: string;
+    type: string;
+    label?: string;
+}
+
 const products = (productsData as any[]).flatMap(cat => cat.items) as Product[];
+
+const assets = (assetsData as any[]).flatMap(cat =>
+    cat.items.map((item: any) => ({ ...item, label: cat.label }))
+) as Asset[];
 
 export const MobileProductDetailPanel = () => {
     const selectedId = useStore(state => state.selectedId);
@@ -26,17 +40,42 @@ export const MobileProductDetailPanel = () => {
 
     const selectedItem = furniture.find(f => f.id === selectedId);
 
-    const productDetails = selectedItem
-        ? products.find(p =>
-            p.id === selectedItem.productId ||
-            p.name === selectedItem.name ||
-            p.category === selectedItem.name
-        )
-        : null;
+    if (!selectedItem) return null;
 
-    if (!selectedItem || !productDetails) return null;
+    let productDetails: Product | null = products.find(p =>
+        p.id === selectedItem.productId ||
+        p.name === selectedItem.name ||
+        p.category === selectedItem.name
+    ) || null;
 
-    const formattedPrice = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(productDetails.price).replace(/\s/g, '');
+    if (!productDetails) {
+        const foundAsset = assets.find(a =>
+            a.path === selectedItem.path ||
+            a.id === selectedItem.productId ||
+            selectedItem.name.includes(a.name)
+        );
+
+        if (foundAsset) {
+            productDetails = {
+                id: foundAsset.id,
+                name: foundAsset.name,
+                category: foundAsset.label || foundAsset.type,
+                price: 0,
+                description: `Standard ${foundAsset.name} texture/model.`,
+                material: "Standard",
+                dimensions: "Customizable",
+                image: foundAsset.image,
+                link: "",
+                glb: foundAsset.path
+            };
+        }
+    }
+
+    if (!productDetails) return null;
+
+    const formattedPrice = productDetails.price > 0
+        ? new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(productDetails.price).replace(/\s/g, '')
+        : "Custom";
 
     return (
         <div className="detail-sheet">
@@ -57,51 +96,55 @@ export const MobileProductDetailPanel = () => {
 
             <div className="detail-body">
                 <p>{productDetails.description}</p>
-                {selectedItem.color !== undefined && (
-                    <div style={{ marginTop: '1rem', paddingTop: '1rem', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                            <span style={{ fontSize: '14px', color: 'rgba(255,255,255,0.8)' }}>Color</span>
-                            <div style={{
-                                width: '32px',
-                                height: '32px',
-                                borderRadius: '50%',
-                                background: selectedItem.color,
-                                border: '2px solid rgba(255,255,255,0.2)',
-                                position: 'relative',
-                                overflow: 'hidden',
-                                cursor: 'pointer'
-                            }}>
-                                <input
-                                    type="color"
-                                    value={selectedItem.color}
-                                    onChange={(e) => {
-                                        useStore.getState().updateFurniture(selectedItem.id, { color: e.target.value });
-                                    }}
-                                    style={{
-                                        position: 'absolute',
-                                        top: '-50%',
-                                        left: '-50%',
-                                        width: '200%',
-                                        height: '200%',
-                                        opacity: 0,
-                                        cursor: 'pointer'
-                                    }}
-                                />
-                            </div>
+                <div style={{ marginTop: '1rem', paddingTop: '1rem', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                        <span style={{ fontSize: '14px', color: 'rgba(255,255,255,0.8)' }}>Color</span>
+                        <div style={{
+                            width: '32px',
+                            height: '32px',
+                            borderRadius: '50%',
+                            background: selectedItem.color || '#ffffff',
+                            border: '2px solid rgba(255,255,255,0.2)',
+                            position: 'relative',
+                            overflow: 'hidden',
+                            cursor: 'pointer'
+                        }}>
+                            <input
+                                type="color"
+                                value={selectedItem.color || '#ffffff'}
+                                onChange={(e) => {
+                                    useStore.getState().updateFurniture(selectedItem.id, { color: e.target.value });
+                                }}
+                                style={{
+                                    position: 'absolute',
+                                    top: '-50%',
+                                    left: '-50%',
+                                    width: '200%',
+                                    height: '200%',
+                                    opacity: 0,
+                                    cursor: 'pointer'
+                                }}
+                            />
                         </div>
                     </div>
-                )}
+                </div>
             </div>
 
             <div className="detail-actions">
-                <a
-                    href={productDetails.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="action-btn"
-                >
-                    View Product
-                </a>
+                {productDetails.link ? (
+                    <a
+                        href={productDetails.link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="action-btn"
+                    >
+                        View Product
+                    </a>
+                ) : (
+                    <button className="action-btn" style={{ background: 'rgba(255,255,255,0.1)', cursor: 'default' }}>
+                        Structural Item
+                    </button>
+                )}
                 <button
                     className="action-btn delete"
                     onClick={() => {

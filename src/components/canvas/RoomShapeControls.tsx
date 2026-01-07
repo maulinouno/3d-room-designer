@@ -12,6 +12,10 @@ export const RoomShapeControls = () => {
     const corners = useStore((state) => state.corners);
     const moveCorner = useStore((state) => state.moveCorner);
     const splitWall = useStore((state) => state.splitWall);
+    const deleteCorner = useStore((state) => state.deleteCorner);
+
+    const activeSelection = useStore((state) => state.activeSelection);
+    const setActiveSelection = useStore((state) => state.setActiveSelection);
 
     const { camera, raycaster, gl } = useThree();
     const dragPlane = useMemo(() => new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), []);
@@ -29,25 +33,83 @@ export const RoomShapeControls = () => {
 
     return (
         <group>
-            {corners.map((corner, i) => (
-                <mesh
-                    key={`corner-${i}`}
-                    position={[corner.x, 0.1, corner.z]}
-                    onPointerDown={(e) => {
-                        e.stopPropagation();
-                        startDrag(i);
-                    }}
-                    onPointerOver={() => {
-                        if (dragIndex === null && dragWallIndex === null) document.body.style.cursor = 'grab';
-                    }}
-                    onPointerOut={() => {
-                        if (dragIndex === null && dragWallIndex === null) document.body.style.cursor = 'auto';
-                    }}
-                >
-                    <cylinderGeometry args={[0.1, 0.1, 0.1, 16]} />
-                    <meshBasicMaterial color={dragIndex === i ? "#ffdd00" : "#ff0000"} depthTest={false} transparent opacity={0.8} />
-                </mesh>
-            ))}
+            {corners.map((corner, i) => {
+                const isSelected = activeSelection?.type === 'corner' && activeSelection.id === i;
+                const isDragging = dragIndex === i;
+
+                return (
+                    <group key={`corner-${i}`} position={[corner.x, 0.1, corner.z]}>
+                        <mesh
+                            onPointerDown={(e) => {
+                                e.stopPropagation();
+                                startDrag(i);
+                                setActiveSelection({ type: 'corner', id: i });
+                            }}
+                            onPointerOver={() => {
+                                if (dragIndex === null && dragWallIndex === null) document.body.style.cursor = 'grab';
+                            }}
+                            onPointerOut={() => {
+                                if (dragIndex === null && dragWallIndex === null) document.body.style.cursor = 'auto';
+                            }}
+                        >
+                            <cylinderGeometry args={[0.2, 0.2, 0.1, 16]} />
+                            <meshBasicMaterial color="red" visible={false} />
+                        </mesh>
+
+                        <Html center zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}>
+                            <div style={{ position: 'relative', width: 0, height: 0 }}>
+                                <div
+                                    onPointerDown={() => { }}
+                                    style={{
+                                        position: 'absolute',
+                                        left: '-10px',
+                                        top: '-10px',
+                                        width: '20px',
+                                        height: '20px',
+                                        borderRadius: '50%',
+                                        background: isSelected ? '#ffdd00' : '#d15a0bff',
+                                        border: '2px solid #333',
+                                        boxShadow: '0 2px 4px rgba(0,0,0,0.3)',
+                                        pointerEvents: 'none',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        transition: 'background 0.2s, transform 0.1s',
+                                        transform: isDragging ? 'scale(1.2)' : 'scale(1)',
+                                    }}
+                                >
+                                </div>
+
+                                {isSelected && corners.length > 3 && (
+                                    <div
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            deleteCorner(i);
+                                        }}
+                                        style={{
+                                            position: 'absolute',
+                                            top: '-40px',
+                                            left: '-15px',
+                                            background: '#ff4444',
+                                            color: 'white',
+                                            padding: '4px 8px',
+                                            borderRadius: '4px',
+                                            fontSize: '12px',
+                                            fontWeight: 'bold',
+                                            cursor: 'pointer',
+                                            pointerEvents: 'auto',
+                                            boxShadow: '0 2px 5px rgba(0,0,0,0.2)',
+                                            whiteSpace: 'nowrap'
+                                        }}
+                                    >
+                                        Delete
+                                    </div>
+                                )}
+                            </div>
+                        </Html>
+                    </group>
+                );
+            })}
 
             {corners.map((start, i) => {
                 const end = corners[(i + 1) % corners.length];
@@ -76,6 +138,8 @@ export const RoomShapeControls = () => {
                 const wallLen = Math.hypot(dx, dz);
                 const angle = Math.atan2(dz, dx);
 
+                const isWallSelected = activeSelection?.type === 'wall' && activeSelection.id === i;
+
                 return (
                     <group key={`wall-control-${i}`}>
                         <mesh
@@ -83,6 +147,8 @@ export const RoomShapeControls = () => {
                             rotation={[0, -angle, 0]}
                             onPointerDown={(e) => {
                                 e.stopPropagation();
+
+                                setActiveSelection({ type: 'wall', id: i });
 
                                 const rect = gl.domElement.getBoundingClientRect();
                                 const mouseX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
@@ -102,7 +168,12 @@ export const RoomShapeControls = () => {
                             }}
                         >
                             <boxGeometry args={[wallLen - 0.2, 0.2, 0.2]} />
-                            <meshBasicMaterial color="red" transparent opacity={0} depthWrite={false} />
+                            <meshBasicMaterial
+                                color="#ffdd00"
+                                transparent
+                                opacity={isWallSelected ? 1 : 0}
+                                depthWrite={false}
+                            />
                         </mesh>
 
                         <group position={[midX, 0.1, midZ]}>

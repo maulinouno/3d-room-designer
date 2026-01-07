@@ -23,7 +23,7 @@ const WEBGL_AVAILABLE = (() => {
 
 export const Scene = () => {
     const furniture = useStore((state) => state.furniture);
-    const selectFurniture = useStore((state) => state.selectFurniture);
+    const setActiveSelection = useStore((state) => state.setActiveSelection);
     const isDragging = useStore((state) => state.isDragging);
     const viewMode = useStore((state) => state.viewMode);
 
@@ -81,7 +81,7 @@ export const Scene = () => {
         <Canvas
             shadows
             dpr={[1, 1.5]}
-            onPointerMissed={() => selectFurniture(null)}
+            onPointerMissed={() => setActiveSelection(null)}
             gl={{
                 antialias: false,
                 preserveDrawingBuffer: true,

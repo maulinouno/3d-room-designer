@@ -43,7 +43,6 @@ export const useCornerDrag = (dragPlane: THREE.Plane) => {
                 const midpoints: { x: number, z: number, isVertical: boolean, isHorizontal: boolean }[] = [];
                 initialCorners.forEach((c, i) => {
                     const nextIdx = (i + 1) % initialCorners.length;
-                    // Skip walls connected to the moving corner
                     if (i === dragIndex || nextIdx === dragIndex) return;
 
                     const next = initialCorners[nextIdx];
@@ -55,29 +54,19 @@ export const useCornerDrag = (dragPlane: THREE.Plane) => {
                     });
                 });
 
-                // Combine corners and midpoints for alignment candidates
-                // We map corners to have neutral flags (allow all snaps)
                 const alignmentCandidates = [
                     ...initialCorners.filter((_, i) => i !== dragIndex).map(c => ({ ...c, isVertical: false, isHorizontal: false, isCorner: true })),
                     ...midpoints.map(m => ({ ...m, isCorner: false }))
                 ];
 
                 alignmentCandidates.forEach((target) => {
-                    // X Alignment
-                    // If target is a midpoint of a VERTICAL wall (same X), aligning X means aligning parallel to the wall.
-                    // User requested to ignore this ("tidak perlu dihitung jika sejajar").
-                    // So we skip if target is a midpoint AND it is vertical.
                     const skipX = !target.isCorner && target.isVertical;
-
                     if (!skipX && Math.abs(snappedX - target.x) < alignThreshold) {
                         snappedX = target.x;
                         xAlignments.push(target);
                     }
 
-                    // Z Alignment
-                    // If target is a midpoint of a HORIZONTAL wall (same Z), aligning Z means aligning parallel to the wall.
                     const skipZ = !target.isCorner && target.isHorizontal;
-
                     if (!skipZ && Math.abs(snappedZ - target.z) < alignThreshold) {
                         snappedZ = target.z;
                         zAlignments.push(target);
@@ -100,8 +89,13 @@ export const useCornerDrag = (dragPlane: THREE.Plane) => {
                     });
                 });
 
-                setAlignmentLines(newLines);
-                moveCorner(dragIndex, snappedX, snappedZ);
+                if (frameRef.current) return;
+
+                frameRef.current = requestAnimationFrame(() => {
+                    frameRef.current = undefined;
+                    setAlignmentLines(newLines);
+                    moveCorner(dragIndex, snappedX, snappedZ);
+                });
             }
         };
 

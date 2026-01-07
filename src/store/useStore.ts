@@ -59,6 +59,11 @@ type StoreState = {
     moveCorner: (index: number, x: number, z: number) => void;
     dragWall: (wallIndex: number, c1: { x: number, z: number }, c2: { x: number, z: number }, furnitureUpdates: { id: string, position: [number, number, number] }[]) => void;
     splitWall: (index: number) => void;
+    deleteCorner: (index: number) => void;
+
+    activeSelection: { type: 'corner' | 'wall' | 'furniture', id: string | number } | null;
+    setActiveSelection: (selection: { type: 'corner' | 'wall' | 'furniture', id: string | number } | null) => void;
+
     setRoomComplete: (isComplete: boolean) => void;
     resetRoom: () => void;
 
@@ -267,5 +272,32 @@ export const useStore = create<StoreState>((set) => {
         setActiveDockCategory: (id) => set({ activeDockCategory: id }),
 
         clearFurniture: () => set({ furniture: [], selectedId: null, draggedItem: null }),
+
+        activeSelection: null,
+        setActiveSelection: (selection) => set((_state) => {
+            const newSelectedId = selection?.type === 'furniture' ? (selection.id as string) : null;
+            return {
+                activeSelection: selection,
+                selectedId: newSelectedId
+            };
+        }),
+
+        deleteCorner: (index) => set((state) => {
+            if (state.corners.length <= 3) return state;
+
+            const newCorners = state.corners.filter((_, i) => i !== index);
+            const bounds = calculateBounds(newCorners);
+
+            const newSelection = state.activeSelection?.type === 'corner' && state.activeSelection.id === index
+                ? null
+                : state.activeSelection;
+
+            return {
+                corners: newCorners,
+                roomSize: { width: bounds.width, depth: bounds.depth },
+                roomPosition: { x: bounds.x, z: bounds.z },
+                activeSelection: newSelection
+            };
+        }),
     };
 });

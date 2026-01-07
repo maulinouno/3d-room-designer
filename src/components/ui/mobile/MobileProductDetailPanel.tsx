@@ -37,10 +37,7 @@ export const MobileProductDetailPanel = () => {
 
     return (
         <div className="detail-sheet">
-            <div
-                style={{ position: 'fixed', inset: 0, zIndex: -1 }}
-                onClick={() => selectFurniture(null)}
-            />
+
 
             <div className="sheet-handle" />
 

@@ -1,31 +1,22 @@
 :root {
   font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
 
-  /* Dark Theme Colors */
   --bg-dark: #13141f;
-  /* Deep dark background */
   --bg-panel: #1e1f2b;
-  /* Slightly lighter for panels */
   --bg-hover: #2a2b3d;
-  /* Hover state */
 
   --primary: #6c5dd3;
-  /* Primary Purple */
   --primary-hover: #5b4cc4;
 
   --accent-green: #2cc09c;
-  /* Success/Green accent */
   --accent-blue: #3f8cff;
-  /* Info/Blue accent */
   --accent-red: #ff5757;
-  /* Error/Delete action */
 
   --text-primary: #ffffff;
   --text-secondary: #8f92a1;
 
   --border-color: #2d2e3d;
 
-  /* Spacing & Radius */
   --radius-md: 12px;
   --radius-lg: 16px;
   --radius-full: 9999px;
@@ -46,9 +37,11 @@ html,
   overflow: hidden;
   background: var(--bg-dark);
   color: var(--text-primary);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
-/* Scrollbar Styling */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -67,7 +60,6 @@ html,
   background: #4a4b5d;
 }
 
-/* Utility Classes */
 .flex-center {
   display: flex;
   align-items: center;

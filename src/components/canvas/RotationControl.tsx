@@ -39,12 +39,12 @@ export const RotationControl = ({ rotation, onRotate, onRotateEnd, radius = 0.5,
         if (!controls) return;
 
         if (isDragging) {
-            
+
             const originalEnabled = (controls as any).enabled;
-            
+
             (controls as any).enabled = false;
             return () => {
-                
+
                 (controls as any).enabled = originalEnabled;
             };
         }
@@ -113,7 +113,7 @@ export const RotationControl = ({ rotation, onRotate, onRotateEnd, radius = 0.5,
                 onPointerOver={() => { document.body.style.cursor = 'grab'; }}
                 onPointerOut={() => { if (!isDragging) document.body.style.cursor = 'auto'; }}
             >
-                <ringGeometry args={[radius - 0.5, radius + 0.5, 32]} />
+                <ringGeometry args={[radius * 0.9, radius + 0.2, 32]} />
                 <meshBasicMaterial color="red" visible={false} />
             </mesh>
 

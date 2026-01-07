@@ -109,6 +109,10 @@ export const Furniture = ({ item }: FurnitureProps) => {
     }, [item.id, updateFurniture]);
 
 
+    const width = item.size ? item.size[0] : 1;
+    const depth = item.size ? item.size[2] : 1;
+    const controlRadius = Math.max(width, depth) / 2 + 0.5;
+
     return (
         <>
             {isSelected && isGroupReady && !isLocalDragging && (
@@ -118,6 +122,7 @@ export const Furniture = ({ item }: FurnitureProps) => {
                             rotation={localRotation}
                             onRotate={handleRotate}
                             onRotateEnd={handleRotateEnd}
+                            radius={controlRadius}
                         />
                     )}
                     <FurnitureControls
